@@ -42,6 +42,12 @@ public class DatosDemo implements CommandLineRunner {
         solicitud("BXV640", "Jorge Díaz", "79444555", false, false, true, 1, 8);
         solicitud("PQA219", "Sofía Herrera", "1020555666", false, false, false, 1, 0);
         solicitud("NOP33F", "Camilo Rojas", "1030666777", false, false, true, 1, 2);
+
+        // Una solicitud hecha desde el celular, pendiente de que el encargado la verifique en el RUNT
+        Solicitud pendiente = new Solicitud("EFG456", "Valentina Castro", "1040777888", servicio.ahora());
+        pendiente.setJornadaCompleta(true);
+        pendiente.setOcupantes(2);
+        servicio.autoservicio(pendiente, "1040777888", true, hoy.plusMonths(3), hoy.plusMonths(11));
     }
 
     private void vehiculo(String placa, String marca, String linea, int modelo, String propietario,

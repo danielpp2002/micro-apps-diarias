@@ -148,4 +148,60 @@ class ParqueaderoApiTest {
         mvc.perform(get("/api/asignaciones/ultima")).andExpect(status().isNotFound());
         mvc.perform(delete("/api/solicitudes/999")).andExpect(status().isNotFound());
     }
+
+    private static final String PEDIR = """
+            {"placa":"%s","cedula":"%s","nombre":"Luis Pérez","autorizaTratamientoDatos":%s,
+             "soatVence":"2027-05-01","jornadaCompleta":true,"ocupantes":2}
+            """;
+
+    @Test
+    void autoservicioQuedaPendienteHastaQueElEncargadoVerifica() throws Exception {
+        mvc.perform(post("/api/cupos").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"codigo\":\"C-01\",\"tipo\":\"CARRO\"}")).andExpect(status().isCreated());
+
+        mvc.perform(post("/api/autoservicio/solicitudes").contentType(MediaType.APPLICATION_JSON)
+                        .content(PEDIR.formatted("efg-456", "1012345678", true)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.placa").value("EFG456"))
+                .andExpect(jsonPath("$.estado").value("PENDIENTE_VERIFICACION"))
+                .andExpect(jsonPath("$.puntaje").value(50));
+
+        mvc.perform(get("/api/vehiculos/pendientes")).andExpect(jsonPath("$[*].placa", contains("EFG456")));
+        mvc.perform(post("/api/asignaciones"))
+                .andExpect(jsonPath("$.noElegibles[0].razon").value("Pendiente de verificar en el RUNT"));
+
+        mvc.perform(post("/api/vehiculos/EFG456/verificar"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.verificadoEnRunt").value("2026-12-13"));
+        mvc.perform(get("/api/vehiculos/pendientes")).andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(post("/api/asignaciones"))
+                .andExpect(jsonPath("$.asignados[0].placa").value("EFG456"));
+    }
+
+    @Test
+    void autoservicioExigeAutorizacionCedulaValidaYNoRepite() throws Exception {
+        mvc.perform(post("/api/autoservicio/solicitudes").contentType(MediaType.APPLICATION_JSON)
+                        .content(PEDIR.formatted("EFG456", "1012345678", false)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value(org.hamcrest.Matchers.containsString("autorizar")));
+        mvc.perform(post("/api/autoservicio/solicitudes").contentType(MediaType.APPLICATION_JSON)
+                        .content(PEDIR.formatted("EFG456", "12AB", true)))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/autoservicio/solicitudes").contentType(MediaType.APPLICATION_JSON)
+                        .content(PEDIR.formatted("EFG456", "1012345678", true)))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/autoservicio/solicitudes").contentType(MediaType.APPLICATION_JSON)
+                        .content(PEDIR.formatted("EFG456", "1012345678", true)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value(org.hamcrest.Matchers.containsString("Ya hay")));
+    }
+
+    @Test
+    void autoservicioNoCambiaDatosDeUnVehiculoYaVerificado() throws Exception {
+        registrar("EFG456", "2027-09-09");
+        mvc.perform(post("/api/autoservicio/solicitudes").contentType(MediaType.APPLICATION_JSON)
+                        .content(PEDIR.formatted("EFG456", "1012345678", true)))
+                .andExpect(jsonPath("$.estado").value("VERIFICADA"));
+        mvc.perform(get("/api/vehiculos/EFG456")).andExpect(jsonPath("$.vehiculo.soatVence").value("2027-09-09"));
+    }
 }

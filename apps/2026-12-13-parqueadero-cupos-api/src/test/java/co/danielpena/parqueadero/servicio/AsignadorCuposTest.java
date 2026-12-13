@@ -38,6 +38,7 @@ class AsignadorCuposTest {
         v.setAutorizaTratamientoDatos(true);
         v.setSoatVence(HOY.plusMonths(6));
         v.setTecnomecanicaVence(HOY.plusMonths(6));
+        v.setVerificadoEnRunt(HOY.minusDays(1));
         vehiculos.put(placa, v);
         return v;
     }
@@ -143,6 +144,8 @@ class AsignadorCuposTest {
         solicitud("BBB222", 2);
         vehiculo("CCC333").setAutorizaTratamientoDatos(false);
         solicitud("CCC333", 3);
+        vehiculo("DDD444").setVerificadoEnRunt(null);
+        solicitud("DDD444", 4);
 
         ResultadoAsignacion r = asignar(carro("C-01"));
 
@@ -151,7 +154,8 @@ class AsignadorCuposTest {
                 "Vehículo no registrado",
                 "SOAT vencido desde 2026-12-12",
                 "Revisión técnico-mecánica vencida desde 2026-12-10",
-                "Falta la autorización de tratamiento de datos");
+                "Falta la autorización de tratamiento de datos",
+                "Pendiente de verificar en el RUNT");
     }
 
     @Test

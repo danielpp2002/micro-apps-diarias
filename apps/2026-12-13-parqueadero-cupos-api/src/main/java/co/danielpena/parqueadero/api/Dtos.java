@@ -39,6 +39,25 @@ public final class Dtos {
             @Min(0) @Max(60) Integer antiguedadAnios) {
     }
 
+    /** Lo que llena la persona desde el celular después de consultar su vehículo en el RUNT. */
+    public record AutoservicioRequest(
+            @NotBlank String placa,
+            @NotBlank @jakarta.validation.constraints.Pattern(regexp = "\\d{5,10}", message = "debe tener entre 5 y 10 dígitos") String cedula,
+            @NotBlank String nombre,
+            boolean autorizaTratamientoDatos,
+            LocalDate soatVence,
+            LocalDate tecnomecanicaVence,
+            boolean discapacidad,
+            boolean movilidadReducida,
+            boolean jornadaCompleta,
+            @Min(1) @Max(9) Integer ocupantes,
+            @Min(0) @Max(60) Integer antiguedadAnios) {
+    }
+
+    public record AutoservicioResponse(Long solicitudId, String placa, String estado, int puntaje,
+                                       List<String> motivos, List<String> alertas) {
+    }
+
     public record CupoRequest(@NotBlank String codigo, TipoVehiculo tipo, boolean preferencial) {
     }
 
@@ -59,6 +78,7 @@ public final class Dtos {
 
     public record SolicitudResponse(Long id, String placa, String solicitanteNombre, boolean discapacidad,
                                     boolean movilidadReducida, boolean jornadaCompleta, int ocupantes,
-                                    int antiguedadAnios, String fechaSolicitud, int puntaje, List<String> motivos) {
+                                    int antiguedadAnios, String fechaSolicitud, int puntaje, List<String> motivos,
+                                    String solicitanteDocumento, boolean vehiculoVerificado) {
     }
 }

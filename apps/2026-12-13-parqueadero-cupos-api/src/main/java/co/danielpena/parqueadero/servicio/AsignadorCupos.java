@@ -26,7 +26,8 @@ import java.util.function.Function;
  * Algoritmo de asignación, sin Spring ni base de datos.
  *
  * <ol>
- *   <li>Descarta solicitudes sin vehículo registrado, sin autorización de datos o con SOAT o revisión técnico-mecánica vencidos.</li>
+ *   <li>Descarta solicitudes sin vehículo registrado, sin autorización de datos, sin verificar en el RUNT
+ *       o con SOAT o revisión técnico-mecánica vencidos.</li>
  *   <li>Ordena por puntaje (mayor primero) y, si empatan, por fecha de solicitud (primero en llegar).</li>
  *   <li>Los cupos preferenciales se asignan solo a personas con discapacidad (Ley 361 de 1997).</li>
  *   <li>Luego se reparten los cupos normales en orden; quien no alcanza queda en lista de espera.</li>
@@ -124,6 +125,9 @@ public class AsignadorCupos {
         }
         if (!v.isAutorizaTratamientoDatos()) {
             return "Falta la autorización de tratamiento de datos";
+        }
+        if (v.getVerificadoEnRunt() == null) {
+            return "Pendiente de verificar en el RUNT";
         }
         if (v.getSoatVence() == null || v.getSoatVence().isBefore(hoy)) {
             return v.getSoatVence() == null ? "Sin fecha de SOAT registrada" : "SOAT vencido desde " + v.getSoatVence();

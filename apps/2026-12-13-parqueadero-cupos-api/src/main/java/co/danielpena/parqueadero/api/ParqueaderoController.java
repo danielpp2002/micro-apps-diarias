@@ -37,10 +37,13 @@ public class ParqueaderoController {
 
     private final ParqueaderoService servicio;
     private final ConsultasOficiales consultas;
+    private final co.danielpena.parqueadero.servicio.ReglasPrioridad reglas;
 
-    public ParqueaderoController(ParqueaderoService servicio, ConsultasOficiales consultas) {
+    public ParqueaderoController(ParqueaderoService servicio, ConsultasOficiales consultas,
+                                 co.danielpena.parqueadero.servicio.ReglasPrioridad reglas) {
         this.servicio = servicio;
         this.consultas = consultas;
+        this.reglas = reglas;
     }
 
     // ---------- Vehículos ----------
@@ -81,6 +84,44 @@ public class ParqueaderoController {
         return servicio.guardarVehiculo(v);
     }
 
+    @GetMapping("/vehiculos/pendientes")
+    public List<ConsultaPlacaResponse> pendientes() {
+        return servicio.pendientesDeVerificar().stream()
+                .map(v -> new ConsultaPlacaResponse(v.getPlaca(), v.getTipo(), true, v, servicio.alertas(v),
+                        consultas.runt(), consultas.simit()))
+                .toList();
+    }
+
+    @PostMapping("/vehiculos/{placa}/verificar")
+    public Vehiculo verificar(@PathVariable String placa) {
+        return servicio.marcarVerificado(placa);
+    }
+
+    // ---------- Autoservicio (celular) ----------
+
+    @GetMapping("/autoservicio/config")
+    public java.util.Map<String, Object> config() {
+        return java.util.Map.of("consultaRunt", consultas.runt(), "consultaSimit", consultas.simit(), "reglas", reglas);
+    }
+
+    @PostMapping("/autoservicio/solicitudes")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Dtos.AutoservicioResponse pedirCupo(@Valid @RequestBody Dtos.AutoservicioRequest r) {
+        String placa = Placas.normalizar(r.placa());
+        Solicitud s = new Solicitud(placa, r.nombre().trim(), r.cedula(), servicio.ahora());
+        s.setDiscapacidad(r.discapacidad());
+        s.setMovilidadReducida(r.movilidadReducida());
+        s.setJornadaCompleta(r.jornadaCompleta());
+        s.setOcupantes(r.ocupantes() == null ? 1 : r.ocupantes());
+        s.setAntiguedadAnios(r.antiguedadAnios() == null ? 0 : r.antiguedadAnios());
+        Solicitud guardada = servicio.autoservicio(s, r.cedula(), r.autorizaTratamientoDatos(),
+                r.soatVence(), r.tecnomecanicaVence());
+        Vehiculo v = servicio.buscarVehiculo(placa).orElseThrow();
+        Puntaje p = servicio.puntaje(guardada);
+        String estado = v.getVerificadoEnRunt() == null ? "PENDIENTE_VERIFICACION" : "VERIFICADA";
+        return new Dtos.AutoservicioResponse(guardada.getId(), placa, estado, p.total(), p.motivos(), servicio.alertas(v));
+    }
+
     // ---------- Solicitudes ----------
 
     @GetMapping("/solicitudes")
@@ -115,7 +156,8 @@ public class ParqueaderoController {
         Puntaje p = servicio.puntaje(s);
         return new SolicitudResponse(s.getId(), s.getPlaca(), s.getSolicitanteNombre(), s.isDiscapacidad(),
                 s.isMovilidadReducida(), s.isJornadaCompleta(), s.getOcupantes(), s.getAntiguedadAnios(),
-                s.getFechaSolicitud().toString(), p.total(), p.motivos());
+                s.getFechaSolicitud().toString(), p.total(), p.motivos(), s.getSolicitanteDocumento(),
+                servicio.buscarVehiculo(s.getPlaca()).map(v -> v.getVerificadoEnRunt() != null).orElse(false));
     }
 
     // ---------- Cupos ----------

@@ -88,6 +88,51 @@ public class ParqueaderoService {
         }
     }
 
+    public List<Vehiculo> pendientesDeVerificar() {
+        return vehiculos.findAll().stream().filter(v -> v.getVerificadoEnRunt() == null).toList();
+    }
+
+    /** El encargado confirma que los datos coinciden con la consulta del RUNT. */
+    @Transactional
+    public Vehiculo marcarVerificado(String placa) {
+        Vehiculo v = buscarVehiculo(placa).orElseThrow(() -> new NoEncontradoException("No existe el vehículo " + placa));
+        v.setVerificadoEnRunt(LocalDate.now(clock));
+        return vehiculos.save(v);
+    }
+
+    /**
+     * Solicitud hecha por la propia persona. Si el vehículo ya estaba verificado se conservan sus datos;
+     * si no, se guardan las fechas que declaró y queda pendiente de verificación.
+     */
+    @Transactional
+    public Solicitud autoservicio(Solicitud solicitud, String cedula, boolean autoriza,
+                                  LocalDate soatVence, LocalDate tecnomecanicaVence) {
+        if (!autoriza) {
+            throw new DatoInvalidoException("Debes autorizar el tratamiento de tus datos para pedir el cupo");
+        }
+        String placa = solicitud.getPlaca();
+        boolean yaPidio = solicitudes.findAll().stream()
+                .anyMatch(s -> s.getPlaca().equals(placa) && s.getSolicitanteDocumento().equals(cedula));
+        if (yaPidio) {
+            throw new DatoInvalidoException("Ya hay una solicitud para la placa " + placa + " con esa cédula");
+        }
+        Vehiculo v = vehiculos.findById(placa).orElseGet(() -> new Vehiculo(placa, Placas.tipo(placa)));
+        if (v.getVerificadoEnRunt() == null) {
+            if (soatVence == null) {
+                throw new DatoInvalidoException("Escribe la fecha de vencimiento del SOAT que aparece en el RUNT");
+            }
+            v.setSoatVence(soatVence);
+            v.setTecnomecanicaVence(tecnomecanicaVence);
+            if (v.getPropietarioDocumento() == null) {
+                v.setPropietarioDocumento(cedula);
+                v.setPropietarioNombre(solicitud.getSolicitanteNombre());
+            }
+        }
+        v.setAutorizaTratamientoDatos(true);
+        vehiculos.save(v);
+        return solicitudes.save(solicitud);
+    }
+
     // ---------- Solicitudes ----------
 
     @Transactional
