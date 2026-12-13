@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Validador CO</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #1f2933; }
+    h1 { font-size: 1.5rem; }
+    form { display: flex; gap: .5rem; margin-bottom: 1rem; }
+    select, input, button { font-size: 1rem; padding: .5rem; }
+    input { flex: 1; }
+    pre { background: #f3f4f6; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+    .ok { border-left: 4px solid #2f855a; }
+    .error { border-left: 4px solid #c53030; }
+  </style>
+</head>
+<body>
+  <h1>Validador de datos colombianos</h1>
+  <form id="form">
+    <select id="tipo" aria-label="Tipo de dato">
+      <option value="nit">NIT</option>
+      <option value="cedula">Cédula</option>
+      <option value="placa">Placa</option>
+      <option value="celular">Celular</option>
+    </select>
+    <input id="valor" placeholder="900123456-8" aria-label="Valor a validar" required>
+    <button>Validar</button>
+  </form>
+  <pre id="resultado">Escribe un dato y pulsa Validar.</pre>
+  <script>
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const tipo = document.getElementById('tipo').value;
+      const valor = encodeURIComponent(document.getElementById('valor').value);
+      const res = await fetch(`/api/validar/${tipo}/${valor}`);
+      const json = await res.json();
+      const out = document.getElementById('resultado');
+      out.textContent = JSON.stringify(json, null, 2);
+      out.className = json.valido ? 'ok' : 'error';
+    });
+  </script>
+</body>
+</html>

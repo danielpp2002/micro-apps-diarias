@@ -1,0 +1,29 @@
+# Registro de ideas
+
+Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este archivo para **no repetir** ninguna idea y rotar tecnologías.
+
+## Construidas
+
+| Día | Fecha | Carpeta | Stack | Idea |
+|---|---|---|---|---|
+| 1 | 2026-12-13 | `2026-12-13-validador-co-api` | Java 17, Spring Boot, JUnit 5 | Validador de NIT (DV DIAN), cédula, placa y celular colombianos |
+
+## En cola (sugerencias, se pueden cambiar)
+
+- React + TypeScript: simulador de cuotas de crédito con tabla de amortización (Vitest + Testing Library)
+- .NET 8 Minimal API: acortador de URLs con estadísticas de clics (xUnit)
+- Angular: tablero Kanban con drag and drop y persistencia local (Jasmine/Karma o Jest)
+- QA: suite Playwright que prueba una app pública de demostración con reporte HTML
+- Java: motor de reglas para turnos de pico y placa configurable por ciudad
+- Node + Express: API de propinas y división de cuentas entre amigos (Jest + Supertest)
+- .NET: lector de extractos bancarios CSV que categoriza gastos (xUnit)
+- React: conversor de tiempo de zonas horarias para reuniones remotas
+- QA: pruebas de contrato de API con Postman/Newman sobre una API propia
+- Angular + .NET: mini encuesta en tiempo real con SignalR
+
+## Reglas de rotación
+
+1. No repetir una idea ni un nombre de carpeta.
+2. Rotar el stack: Java → React → .NET → Angular → QA/automatización → repetir.
+3. Cada app: README en español, tests automatizados que pasen, decisiones de diseño explicadas.
+4. Antes de crear una nueva, revisar los issues con etiqueta `feedback` y atender al menos uno si hay abiertos.

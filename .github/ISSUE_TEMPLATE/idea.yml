@@ -1,0 +1,17 @@
+name: Proponer una micro app
+description: ¿Qué app te gustaría ver construida aquí?
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: La idea
+      description: Qué problema resolvería y para quién.
+    validations:
+      required: true
+  - type: input
+    id: stack
+    attributes:
+      label: Tecnología sugerida (opcional)
+      placeholder: Java, .NET, Angular, React, Playwright...

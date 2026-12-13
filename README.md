@@ -1,0 +1,24 @@
+# Micro apps diarias
+
+Una micro app nueva cada día, construida con las tecnologías que piden las vacantes de desarrollo y QA en Colombia: **Java/Spring Boot, .NET, Angular, React y automatización de pruebas**.
+
+Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README con cómo ejecutarla y sus tests corren en [CI](.github/workflows/ci.yml) en cada cambio.
+
+## Catálogo
+
+| Día | App | Stack | Descripción |
+|---|---|---|---|
+| 1 | [Validador CO API](apps/2026-12-13-validador-co-api) | Java 17 · Spring Boot · JUnit 5 | Valida NIT con dígito de verificación DIAN, cédula, placas y celulares colombianos |
+
+## Retroalimentación
+
+¿Viste un error, tienes una mejora o quieres proponer una app? Abre un issue:
+
+- [Dar retroalimentación sobre una app](https://github.com/danielpp2002/micro-apps-diarias/issues/new?template=retroalimentacion.yml)
+- [Proponer una idea de micro app](https://github.com/danielpp2002/micro-apps-diarias/issues/new?template=idea.yml)
+
+Los issues con la etiqueta `feedback` se revisan antes de construir la app del día siguiente y se atienden con un commit que los cierra.
+
+## Autor
+
+**Daniel Peña** · Desarrollador .NET / Java / Angular / React y QA · Bogotá, Colombia

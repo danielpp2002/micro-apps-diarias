@@ -1,0 +1,11 @@
+target/
+node_modules/
+dist/
+bin/
+obj/
+.angular/
+coverage/
+*.log
+.idea/
+.vscode/
+.DS_Store

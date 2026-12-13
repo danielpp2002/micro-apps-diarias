@@ -1,0 +1,30 @@
+name: Retroalimentación sobre una micro app
+description: Cuéntame qué mejorarías, qué falló o qué te gustó.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: ¿Sobre qué app?
+      description: Nombre de la carpeta, por ejemplo 2026-12-13-validador-co-api
+    validations:
+      required: true
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options:
+        - Idea de mejora
+        - Error o bug
+        - Revisión de código
+        - Me gustó
+    validations:
+      required: true
+  - type: textarea
+    id: detalle
+    attributes:
+      label: Detalle
+      description: Qué viste, qué esperabas o qué cambiarías.
+    validations:
+      required: true

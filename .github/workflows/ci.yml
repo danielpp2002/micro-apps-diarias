@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  detectar:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.lista.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: lista
+        run: echo "apps=$(ls -d apps/*/ | sed 's:/$::' | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: detectar
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.detectar.outputs.apps) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: hashFiles(format('{0}/pom.xml', matrix.app)) != ''
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-node@v4
+        if: hashFiles(format('{0}/package.json', matrix.app)) != ''
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        if: hashFiles(format('{0}/**/*.csproj', matrix.app)) != ''
+        with:
+          dotnet-version: '8.0.x'
+      - name: Tests
+        run: |
+          if [ -f pom.xml ]; then mvn -B test
+          elif [ -f package.json ]; then npm ci && npm test
+          elif ls *.sln >/dev/null 2>&1 || find . -name '*.csproj' | grep -q .; then dotnet test
+          else echo "Sin tests reconocidos"; exit 1
+          fi
