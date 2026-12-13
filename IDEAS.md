@@ -7,6 +7,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | Día | Fecha | Carpeta | Stack | Idea |
 |---|---|---|---|---|
 | 1 | 2026-12-13 | `2026-12-13-validador-co-api` | Java 17, Spring Boot, JUnit 5 | Validador de NIT (DV DIAN), cédula, placa y celular colombianos |
+| extra | 2026-12-13 | `2026-12-13-parqueadero-cupos-api` | Java 17, Spring Boot, JPA/H2, JUnit 5 | Cupos de parqueadero por placa con prioridad y verificación RUNT (pedida por Daniel, no cuenta en la rotación) |
 
 ## En cola (sugerencias, se pueden cambiar)
 

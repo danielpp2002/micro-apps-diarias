@@ -9,6 +9,7 @@ Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README co
 | Día | App | Stack | Descripción |
 |---|---|---|---|
 | 1 | [Validador CO API](apps/2026-12-13-validador-co-api) | Java 17 · Spring Boot · JUnit 5 | Valida NIT con dígito de verificación DIAN, cédula, placas y celulares colombianos |
+| Extra | [Cupos de parqueadero por placa](apps/2026-12-13-parqueadero-cupos-api) | Java 17 · Spring Boot · JPA/H2 · JUnit 5 | Registra vehículos verificados en el RUNT y asigna cupos por prioridad con lista de espera |
 
 ## Retroalimentación
 

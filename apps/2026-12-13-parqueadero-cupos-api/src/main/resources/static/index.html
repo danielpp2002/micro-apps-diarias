@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cupos de parqueadero por placa</title>
+<style>
+  :root { --borde:#d8dde3; --suave:#f5f7f9; --acento:#1f5fa8; --ok:#1d7a46; --mal:#b3261e; --aviso:#8a5a00; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; margin:0; color:#1b1f24; background:#fff; }
+  header { padding:20px 24px 0; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  header p { margin:0; color:#555; font-size:14px; }
+  nav { display:flex; gap:4px; padding:16px 24px 0; border-bottom:1px solid var(--borde); flex-wrap:wrap; }
+  nav button { border:1px solid transparent; border-bottom:none; background:none; padding:10px 14px; cursor:pointer; font-size:14px; border-radius:6px 6px 0 0; }
+  nav button.activo { border-color:var(--borde); background:#fff; margin-bottom:-1px; font-weight:600; }
+  main { padding:20px 24px 40px; max-width:1100px; }
+  section { display:none; } section.activo { display:block; }
+  .fila { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px; }
+  label { display:flex; flex-direction:column; font-size:13px; gap:4px; color:#333; }
+  label.check { flex-direction:row; align-items:center; gap:6px; }
+  input, select { padding:8px; border:1px solid var(--borde); border-radius:6px; font-size:14px; }
+  input.placa { text-transform:uppercase; width:120px; font-weight:600; letter-spacing:1px; }
+  button.prim { background:var(--acento); color:#fff; border:none; padding:9px 16px; border-radius:6px; cursor:pointer; font-size:14px; }
+  button.sec { background:#fff; color:var(--acento); border:1px solid var(--acento); padding:8px 14px; border-radius:6px; cursor:pointer; font-size:14px; }
+  button.link { background:none; border:none; color:var(--mal); cursor:pointer; font-size:13px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; margin-top:8px; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--borde); vertical-align:top; }
+  th { background:var(--suave); font-weight:600; font-size:13px; }
+  .tarjeta { border:1px solid var(--borde); border-radius:8px; padding:16px; margin:12px 0; }
+  .alerta { color:var(--aviso); } .error { color:var(--mal); } .ok { color:var(--ok); }
+  .motivos { color:#555; font-size:12px; }
+  .chip { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; background:var(--suave); border:1px solid var(--borde); }
+  .chip.pref { background:#e8f0fb; border-color:#b9cff0; }
+  h2 { font-size:17px; margin:20px 0 8px; }
+  .nota { font-size:13px; color:#555; max-width:780px; }
+  #mensaje { min-height:20px; font-size:14px; margin-bottom:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cupos de parqueadero por placa</h1>
+  <p>Registro de vehículos, verificación en el RUNT y asignación de cupos por prioridad.</p>
+</header>
+<nav>
+  <button data-tab="consulta" class="activo">Consultar placa</button>
+  <button data-tab="solicitudes">Solicitudes</button>
+  <button data-tab="cupos">Cupos</button>
+  <button data-tab="asignacion">Asignación</button>
+</nav>
+<main>
+  <div id="mensaje"></div>
+
+  <section id="consulta" class="activo">
+    <div class="fila">
+      <label>Placa <input id="c-placa" class="placa" maxlength="7" placeholder="ABC123"></label>
+      <button class="prim" id="c-buscar">Consultar</button>
+    </div>
+    <div id="c-resultado"></div>
+    <form id="v-form" class="tarjeta" style="display:none">
+      <strong id="v-titulo">Datos del vehículo</strong>
+      <p class="nota">Abre la consulta ciudadana del RUNT con la placa y el documento del propietario, resuelve el captcha y copia aquí los datos. El RUNT no muestra el nombre del propietario: pídeselo a la persona junto con su autorización.</p>
+      <div class="fila">
+        <label>Marca <input name="marca"></label>
+        <label>Línea <input name="linea"></label>
+        <label>Modelo <input name="modelo" type="number" min="1950" max="2030" style="width:90px"></label>
+        <label>Color <input name="color" style="width:110px"></label>
+        <label>Servicio <select name="servicio"><option>Particular</option><option>Público</option><option>Oficial</option></select></label>
+      </div>
+      <div class="fila">
+        <label>Propietario <input name="propietarioNombre"></label>
+        <label>Documento <input name="propietarioDocumento"></label>
+        <label>SOAT vence <input name="soatVence" type="date"></label>
+        <label>Técnico-mecánica vence <input name="tecnomecanicaVence" type="date"></label>
+        <label>Verificado en RUNT el <input name="verificadoEnRunt" type="date"></label>
+      </div>
+      <div class="fila">
+        <label class="check"><input type="checkbox" name="autorizaTratamientoDatos"> El propietario autoriza el tratamiento de sus datos (Ley 1581 de 2012)</label>
+      </div>
+      <button class="prim" type="submit">Guardar vehículo</button>
+    </form>
+  </section>
+
+  <section id="solicitudes">
+    <form id="s-form" class="tarjeta">
+      <strong>Nueva solicitud de cupo</strong>
+      <div class="fila" style="margin-top:10px">
+        <label>Placa <input name="placa" class="placa" required maxlength="7"></label>
+        <label>Nombre <input name="solicitanteNombre" required></label>
+        <label>Documento <input name="solicitanteDocumento" required></label>
+        <label>Personas en el vehículo <input name="ocupantes" type="number" min="1" max="9" value="1" style="width:80px"></label>
+        <label>Años de antigüedad <input name="antiguedadAnios" type="number" min="0" max="60" value="0" style="width:80px"></label>
+      </div>
+      <div class="fila">
+        <label class="check"><input type="checkbox" name="discapacidad"> Discapacidad</label>
+        <label class="check"><input type="checkbox" name="movilidadReducida"> Embarazo o movilidad reducida</label>
+        <label class="check"><input type="checkbox" name="jornadaCompleta"> Se queda todo el día</label>
+      </div>
+      <button class="prim" type="submit">Registrar solicitud</button>
+    </form>
+    <table><thead><tr><th>Placa</th><th>Solicitante</th><th>Puntaje</th><th>Por qué</th><th></th></tr></thead><tbody id="s-tabla"></tbody></table>
+  </section>
+
+  <section id="cupos">
+    <div class="tarjeta">
+      <strong>Crear cupos</strong>
+      <div class="fila" style="margin-top:10px">
+        <label>Preferenciales (carro) <input id="l-pref" type="number" min="0" value="0" style="width:90px"></label>
+        <label>Carros <input id="l-carros" type="number" min="0" value="0" style="width:90px"></label>
+        <label>Motos <input id="l-motos" type="number" min="0" value="0" style="width:90px"></label>
+        <button class="prim" id="l-crear">Crear</button>
+      </div>
+    </div>
+    <table><thead><tr><th>Código</th><th>Tipo</th><th>Preferencial</th><th></th></tr></thead><tbody id="k-tabla"></tbody></table>
+  </section>
+
+  <section id="asignacion">
+    <p class="nota">Orden: puntaje de mayor a menor y, si empatan, quien pidió primero. Los cupos preferenciales se reservan para personas con discapacidad. No se asigna cupo a vehículos sin registrar, sin autorización de datos o con SOAT o técnico-mecánica vencidos.</p>
+    <button class="prim" id="a-ejecutar">Asignar cupos</button>
+    <div id="a-resultado"></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(url, opciones = {}) {
+  const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opciones });
+  if (r.status === 204) return null;
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(datos.error || 'Error ' + r.status);
+  return datos;
+}
+function aviso(texto, tipo = 'ok') {
+  const m = $('#mensaje'); m.className = tipo; m.textContent = texto;
+  setTimeout(() => { if (m.textContent === texto) m.textContent = ''; }, 5000);
+}
+function datosForm(form) {
+  const o = {};
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    if (el.type === 'checkbox') o[el.name] = el.checked;
+    else if (el.type === 'number') o[el.name] = el.value === '' ? null : Number(el.value);
+    else o[el.name] = el.value.trim() === '' ? null : el.value.trim();
+  }
+  return o;
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button, section').forEach(e => e.classList.remove('activo'));
+  b.classList.add('activo'); $('#' + b.dataset.tab).classList.add('activo');
+  ({ solicitudes: cargarSolicitudes, cupos: cargarCupos, asignacion: cargarUltima })[b.dataset.tab]?.();
+});
+
+// ---- Consulta por placa ----
+let placaActual = null;
+async function consultar() {
+  try {
+    const c = await api('/api/vehiculos/' + encodeURIComponent($('#c-placa').value));
+    placaActual = c.placa;
+    const v = c.vehiculo;
+    $('#c-resultado').innerHTML = `
+      <div class="tarjeta">
+        <strong>${esc(c.placa)}</strong> <span class="chip">${esc(c.tipo)}</span>
+        ${c.registrado ? '<span class="chip">Registrado</span>' : ''}
+        ${v ? `<p>${esc(v.marca)} ${esc(v.linea)} ${esc(v.modelo)} · ${esc(v.color)} · ${esc(v.servicio)}<br>
+          Propietario: ${esc(v.propietarioNombre) || '—'} · SOAT: ${esc(v.soatVence) || '—'} · Técnico-mecánica: ${esc(v.tecnomecanicaVence) || 'exenta o sin dato'}</p>` : ''}
+        ${c.alertas.length ? '<ul>' + c.alertas.map(a => `<li class="alerta">${esc(a)}</li>`).join('') + '</ul>' : '<p class="ok">Sin alertas.</p>'}
+        <div class="fila">
+          <a href="${esc(c.consultaRunt)}" target="_blank" rel="noopener"><button class="sec" type="button">Verificar en RUNT</button></a>
+          <a href="${esc(c.consultaSimit)}" target="_blank" rel="noopener"><button class="sec" type="button">Ver multas en SIMIT</button></a>
+        </div>
+      </div>`;
+    const f = $('#v-form'); f.reset(); f.style.display = 'block';
+    $('#v-titulo').textContent = (c.registrado ? 'Actualizar ' : 'Registrar ') + c.placa;
+    if (v) for (const el of f.elements) {
+      if (!el.name || v[el.name] == null) continue;
+      if (el.type === 'checkbox') el.checked = v[el.name]; else el.value = v[el.name];
+    }
+  } catch (e) { aviso(e.message, 'error'); }
+}
+$('#c-buscar').onclick = consultar;
+$('#c-placa').onkeydown = e => { if (e.key === 'Enter') consultar(); };
+$('#v-form').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await api('/api/vehiculos/' + placaActual, { method: 'PUT', body: JSON.stringify({ placa: placaActual, ...datosForm(e.target) }) });
+    aviso('Vehículo guardado'); consultar();
+  } catch (err) { aviso(err.message, 'error'); }
+};
+
+// ---- Solicitudes ----
+async function cargarSolicitudes() {
+  const lista = await api('/api/solicitudes');
+  $('#s-tabla').innerHTML = lista.map(s => `<tr>
+    <td><strong>${esc(s.placa)}</strong></td><td>${esc(s.solicitanteNombre)}</td><td>${s.puntaje}</td>
+    <td class="motivos">${s.motivos.map(esc).join('<br>') || 'Sin beneficios'}</td>
+    <td><button class="link" data-id="${s.id}">Quitar</button></td></tr>`).join('') || '<tr><td colspan="5">Sin solicitudes.</td></tr>';
+  document.querySelectorAll('#s-tabla button').forEach(b => b.onclick = async () => {
+    await api('/api/solicitudes/' + b.dataset.id, { method: 'DELETE' }); cargarSolicitudes();
+  });
+}
+$('#s-form').onsubmit = async e => {
+  e.preventDefault();
+  try { await api('/api/solicitudes', { method: 'POST', body: JSON.stringify(datosForm(e.target)) });
+    e.target.reset(); aviso('Solicitud registrada'); cargarSolicitudes();
+  } catch (err) { aviso(err.message, 'error'); }
+};
+
+// ---- Cupos ----
+async function cargarCupos() {
+  const lista = await api('/api/cupos');
+  $('#k-tabla').innerHTML = lista.map(c => `<tr><td>${esc(c.codigo)}</td><td>${esc(c.tipo)}</td>
+    <td>${c.preferencial ? '<span class="chip pref">Sí</span>' : 'No'}</td>
+    <td><button class="link" data-c="${esc(c.codigo)}">Eliminar</button></td></tr>`).join('') || '<tr><td colspan="4">Sin cupos.</td></tr>';
+  document.querySelectorAll('#k-tabla button').forEach(b => b.onclick = async () => {
+    await api('/api/cupos/' + encodeURIComponent(b.dataset.c), { method: 'DELETE' }); cargarCupos();
+  });
+}
+$('#l-crear').onclick = async () => {
+  try {
+    await api('/api/cupos/lote', { method: 'POST', body: JSON.stringify({
+      preferencialesCarro: +$('#l-pref').value, carros: +$('#l-carros').value, motos: +$('#l-motos').value }) });
+    aviso('Cupos creados'); cargarCupos();
+  } catch (err) { aviso(err.message, 'error'); }
+};
+
+// ---- Asignación ----
+function pintarResultado(r) {
+  $('#a-resultado').innerHTML = `
+    <h2>Asignados (${r.asignados.length})</h2>
+    <table><thead><tr><th>Cupo</th><th>Placa</th><th>Solicitante</th><th>Puntaje</th><th>Por qué</th></tr></thead><tbody>
+    ${r.asignados.map(a => `<tr><td><span class="chip ${a.preferencial ? 'pref' : ''}">${esc(a.cupo)}</span></td><td><strong>${esc(a.placa)}</strong></td>
+      <td>${esc(a.solicitante)}</td><td>${a.puntaje}</td><td class="motivos">${a.motivos.map(esc).join('<br>') || 'Sin beneficios'}</td></tr>`).join('') || '<tr><td colspan="5">Nadie.</td></tr>'}
+    </tbody></table>
+    <h2>Lista de espera (${r.listaEspera.length})</h2>
+    <table><thead><tr><th>#</th><th>Placa</th><th>Solicitante</th><th>Puntaje</th></tr></thead><tbody>
+    ${r.listaEspera.map(e => `<tr><td>${e.posicion}</td><td>${esc(e.placa)}</td><td>${esc(e.solicitante)}</td><td>${e.puntaje}</td></tr>`).join('') || '<tr><td colspan="4">Vacía.</td></tr>'}
+    </tbody></table>
+    <h2>No elegibles (${r.noElegibles.length})</h2>
+    <table><thead><tr><th>Placa</th><th>Solicitante</th><th>Razón</th></tr></thead><tbody>
+    ${r.noElegibles.map(n => `<tr><td>${esc(n.placa)}</td><td>${esc(n.solicitante)}</td><td class="error">${esc(n.razon)}</td></tr>`).join('') || '<tr><td colspan="3">Ninguno.</td></tr>'}
+    </tbody></table>
+    <p class="nota">Cupos libres: ${r.cuposLibres.map(esc).join(', ') || 'ninguno'} · Ejecutada: ${esc(r.ejecutadaEn.replace('T', ' ').slice(0, 16))}</p>`;
+}
+async function cargarUltima() { try { pintarResultado(await api('/api/asignaciones/ultima')); } catch { /* aún no hay */ } }
+$('#a-ejecutar').onclick = async () => { pintarResultado(await api('/api/asignaciones', { method: 'POST' })); aviso('Asignación lista'); };
+</script>
+</body>
+</html>
