@@ -38,10 +38,19 @@ Cada resultado trae los **motivos** del puntaje, para que la decisión se pueda 
 
 ## Cómo ejecutarla
 
+Solo necesitas **Java 17 o más nuevo**; Maven se descarga solo con el wrapper.
+
 ```bash
-mvn spring-boot:run
-# abre http://localhost:8080
+# Windows (cmd o PowerShell)
+mvnw.cmd spring-boot:run
+
+# macOS / Linux
+./mvnw spring-boot:run
 ```
+
+Cuando aparezca `Started ParqueaderoApplication`, abre http://localhost:8080.
+
+¿No tienes Java? En Windows: `winget install EclipseAdoptium.Temurin.17.JDK` y abre una terminal nueva.
 
 Arranca con datos ficticios (`app.datos-demo=true`). Para conservar los datos entre reinicios, cambia `spring.datasource.url` a `jdbc:h2:file:./data/parqueadero`.
 
