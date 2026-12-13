@@ -18,14 +18,28 @@ Funciona en celular y en escritorio (diseño responsive). Tiene dos modos:
 
 ## ¿Y los datos del RUNT?
 
-La consulta ciudadana del [RUNT](https://www.runt.gov.co) es **gratuita y legal**, pero pide la placa **y el documento del propietario**, tiene captcha y **no muestra el nombre del propietario**. Por eso la app no hace scraping:
+El RUNT **no tiene API pública gratuita**. Su servicio web oficial es solo para entidades con convenio, y la consulta ciudadana (gratis) pide placa y documento del propietario y tiene captcha. La app no se salta ese captcha. Ofrece dos modos:
 
-1. Desde el celular, la persona escribe su placa y cédula y **autoriza el tratamiento de sus datos** (Ley 1581 de 2012). Sin esa autorización la app no guarda nada.
-2. La app le copia placa y cédula y abre la consulta oficial del RUNT. La persona resuelve el captcha y escribe las fechas de su SOAT y técnico-mecánica.
-3. La solicitud queda **pendiente de verificar**. El encargado la compara con el RUNT y la confirma; solo entonces entra a la asignación.
-4. La app alerta lo vencido o lo que vence en los próximos 30 días. También hay enlace a **SIMIT** para revisar multas.
+### Modo gratis: copiar y pegar (por defecto)
 
-Si más adelante hay un proveedor con convenio RUNT, la verificación se puede automatizar sin cambiar el resto.
+1. Desde el celular, la persona escribe placa, cédula y nombre.
+2. La app copia placa y cédula y abre la consulta del RUNT. La persona resuelve el captcha, **selecciona todo el resultado, lo copia y lo pega** en la app.
+3. `LectorTextoRunt` lee marca, línea, modelo, color, servicio y los vencimientos de SOAT y técnico-mecánica (toma la fecha más lejana de cada sección) y revisa que el texto sea de la misma placa.
+4. La solicitud queda **pendiente de verificar**; el encargado la confirma y entra a la asignación. El encargado también puede pegar el texto en **Consultar placa** para llenar el formulario.
+
+<img src="docs/movil-pegar-runt.png" width="260" alt="Pegar el resultado del RUNT">
+
+### Modo automático: PlacApi (de pago, opcional)
+
+Con una API key de [PlacApi](https://placapi.com) (desde 349 COP por consulta, sin suscripción), la app consulta el RUNT sola con placa + cédula y la solicitud queda **verificada** de inmediato. Un vehículo verificado hace menos de `runt.dias-cache` días no se vuelve a consultar, para ahorrar créditos.
+
+```bash
+# Windows
+set PLACAPI_API_KEY=tu_api_key
+mvnw.cmd spring-boot:run
+```
+
+Sin la variable, la app funciona en modo gratis. El RUNT no entrega el nombre del propietario en ningún modo: se le pide a la persona, con su **autorización de tratamiento de datos** (Ley 1581 de 2012).
 
 ![Consulta por placa](docs/escritorio-placa.png)
 
@@ -75,7 +89,9 @@ PUT    /api/vehiculos/{placa}      registrar o actualizar vehículo
 GET    /api/vehiculos
 GET    /api/vehiculos/pendientes   solicitudes del celular sin verificar
 POST   /api/vehiculos/{placa}/verificar
-GET    /api/autoservicio/config    enlaces oficiales y reglas de puntaje
+GET    /api/autoservicio/config    enlaces oficiales, reglas de puntaje y si hay consulta automática
+POST   /api/runt/leer-texto        {"placa","texto"}  lee el texto copiado del RUNT (no guarda)
+POST   /api/vehiculos/{placa}/consulta-runt  {"documento","tipoDocumento","autorizaTratamientoDatos"}  solo con API key
 POST   /api/autoservicio/solicitudes  {"placa","cedula","nombre","autorizaTratamientoDatos","soatVence","tecnomecanicaVence", beneficios...}
 GET    /api/solicitudes            ordenadas por prioridad, con puntaje y motivos
 POST   /api/solicitudes            {"placa","solicitanteNombre","solicitanteDocumento","discapacidad","movilidadReducida","jornadaCompleta","ocupantes","antiguedadAnios"}
@@ -94,7 +110,7 @@ GET    /api/asignaciones/ultima
 mvn test
 ```
 
-35 tests con JUnit 5, AssertJ y MockMvc: formato de placas, cálculo de puntajes y topes, el algoritmo de asignación (empates, preferenciales, motos, vencimientos, placas repetidas, pendientes de verificar) y los flujos completos por la API (administrador y autoservicio) con un reloj fijo.
+47 tests con JUnit 5, AssertJ y MockMvc: formato de placas, cálculo de puntajes y topes, el algoritmo de asignación (empates, preferenciales, motos, vencimientos, placas repetidas, pendientes de verificar) el lector del texto del RUNT, el cliente de PlacApi con `MockRestServiceServer` y los flujos completos por la API (administrador, autoservicio manual y automático) con un reloj fijo.
 
 ## Decisiones de diseño
 

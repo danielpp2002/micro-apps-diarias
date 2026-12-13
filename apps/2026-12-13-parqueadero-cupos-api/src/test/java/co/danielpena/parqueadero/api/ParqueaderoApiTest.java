@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = {"app.datos-demo=false", "spring.main.allow-bean-definition-overriding=true"})
+@SpringBootTest(properties = {"app.datos-demo=false", "spring.datasource.url=jdbc:h2:mem:${random.uuid}", "spring.main.allow-bean-definition-overriding=true"})
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class ParqueaderoApiTest {
@@ -203,5 +203,44 @@ class ParqueaderoApiTest {
                         .content(PEDIR.formatted("EFG456", "1012345678", true)))
                 .andExpect(jsonPath("$.estado").value("VERIFICADA"));
         mvc.perform(get("/api/vehiculos/EFG456")).andExpect(jsonPath("$.vehiculo.soatVence").value("2027-09-09"));
+    }
+
+    @Test
+    void leeElTextoPegadoDelRuntYRechazaOtraPlaca() throws Exception {
+        String texto = "Placa\tEFG456\nMarca\tKIA\nModelo\t2020\nSOAT\nFecha fin de vigencia\t15/08/2027\n";
+        String cuerpo = new com.fasterxml.jackson.databind.ObjectMapper()
+                .writeValueAsString(java.util.Map.of("placa", "EFG456", "texto", texto));
+        mvc.perform(post("/api/runt/leer-texto").contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.datos.marca").value("KIA"))
+                .andExpect(jsonPath("$.datos.soatVence").value("2027-08-15"));
+
+        String otra = new com.fasterxml.jackson.databind.ObjectMapper()
+                .writeValueAsString(java.util.Map.of("placa", "XYZ999", "texto", texto));
+        mvc.perform(post("/api/runt/leer-texto").contentType(MediaType.APPLICATION_JSON).content(otra))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("El texto pegado es de la placa EFG456, no de XYZ999"));
+    }
+
+    @Test
+    void autoservicioUsaLasFechasDelTextoPegado() throws Exception {
+        String cuerpo = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(java.util.Map.of(
+                "placa", "EFG456", "cedula", "1012345678", "nombre", "Luis", "autorizaTratamientoDatos", true,
+                "textoRunt", "Marca\tKIA\nSOAT\nFin vigencia 15/08/2027\nRevisión técnico-mecánica\nVence 01/02/2027"));
+        mvc.perform(post("/api/autoservicio/solicitudes").contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.estado").value("PENDIENTE_VERIFICACION"));
+        mvc.perform(get("/api/vehiculos/EFG456"))
+                .andExpect(jsonPath("$.vehiculo.marca").value("KIA"))
+                .andExpect(jsonPath("$.vehiculo.soatVence").value("2027-08-15"))
+                .andExpect(jsonPath("$.vehiculo.tecnomecanicaVence").value("2027-02-01"));
+    }
+
+    @Test
+    void sinApiKeyLaConsultaAutomaticaEstaApagada() throws Exception {
+        mvc.perform(get("/api/autoservicio/config")).andExpect(jsonPath("$.consultaAutomatica").value(false));
+        mvc.perform(post("/api/vehiculos/EFG456/consulta-runt").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"documento\":\"1\",\"autorizaTratamientoDatos\":true}"))
+                .andExpect(status().isServiceUnavailable());
     }
 }

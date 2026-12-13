@@ -101,7 +101,25 @@ public class ParqueaderoController {
 
     @GetMapping("/autoservicio/config")
     public java.util.Map<String, Object> config() {
-        return java.util.Map.of("consultaRunt", consultas.runt(), "consultaSimit", consultas.simit(), "reglas", reglas);
+        return java.util.Map.of("consultaRunt", consultas.runt(), "consultaSimit", consultas.simit(), "reglas", reglas,
+                "consultaAutomatica", servicio.consultaAutomatica());
+    }
+
+    /** Lee el texto copiado del RUNT y devuelve los datos encontrados, sin guardar nada. */
+    @PostMapping("/runt/leer-texto")
+    public co.danielpena.parqueadero.runt.LectorTextoRunt.Lectura leerTexto(@Valid @RequestBody Dtos.LeerRuntRequest r) {
+        return servicio.leerTextoRunt(r.placa(), r.texto());
+    }
+
+    /** Consulta automática por proveedor (solo si hay API key configurada). Guarda y marca verificado. */
+    @PostMapping("/vehiculos/{placa}/consulta-runt")
+    public ConsultaPlacaResponse consultaRunt(@PathVariable String placa, @Valid @RequestBody Dtos.ConsultaRuntRequest r) {
+        if (!r.autorizaTratamientoDatos()) {
+            throw new co.danielpena.parqueadero.servicio.DatoInvalidoException(
+                    "Se necesita la autorización de tratamiento de datos del propietario");
+        }
+        Vehiculo v = servicio.consultarRunt(placa, r.tipoDocumento(), r.documento().trim());
+        return new ConsultaPlacaResponse(v.getPlaca(), v.getTipo(), true, v, servicio.alertas(v), consultas.runt(), consultas.simit());
     }
 
     @PostMapping("/autoservicio/solicitudes")
@@ -114,8 +132,8 @@ public class ParqueaderoController {
         s.setJornadaCompleta(r.jornadaCompleta());
         s.setOcupantes(r.ocupantes() == null ? 1 : r.ocupantes());
         s.setAntiguedadAnios(r.antiguedadAnios() == null ? 0 : r.antiguedadAnios());
-        Solicitud guardada = servicio.autoservicio(s, r.cedula(), r.autorizaTratamientoDatos(),
-                r.soatVence(), r.tecnomecanicaVence());
+        Solicitud guardada = servicio.autoservicio(s, r.cedula(), r.tipoDocumento() == null ? "CC" : r.tipoDocumento(),
+                r.autorizaTratamientoDatos(), r.soatVence(), r.tecnomecanicaVence(), r.textoRunt());
         Vehiculo v = servicio.buscarVehiculo(placa).orElseThrow();
         Puntaje p = servicio.puntaje(guardada);
         String estado = v.getVerificadoEnRunt() == null ? "PENDIENTE_VERIFICACION" : "VERIFICADA";

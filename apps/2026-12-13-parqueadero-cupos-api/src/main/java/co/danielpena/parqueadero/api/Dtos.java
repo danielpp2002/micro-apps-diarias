@@ -51,7 +51,15 @@ public final class Dtos {
             boolean movilidadReducida,
             boolean jornadaCompleta,
             @Min(1) @Max(9) Integer ocupantes,
-            @Min(0) @Max(60) Integer antiguedadAnios) {
+            @Min(0) @Max(60) Integer antiguedadAnios,
+            String tipoDocumento,
+            String textoRunt) {
+    }
+
+    public record LeerRuntRequest(@NotBlank String placa, String texto) {
+    }
+
+    public record ConsultaRuntRequest(@NotBlank String documento, String tipoDocumento, boolean autorizaTratamientoDatos) {
     }
 
     public record AutoservicioResponse(Long solicitudId, String placa, String estado, int puntaje,

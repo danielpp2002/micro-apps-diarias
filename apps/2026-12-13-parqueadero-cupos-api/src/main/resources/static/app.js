@@ -73,10 +73,13 @@ function validarPaso(n) {
     marcar(f.cedula, !/^\d{5,10}$/.test(f.cedula.value.trim()));
     marcar(f.nombre, f.nombre.value.trim().length < 3);
   }
-  if (n === 2) marcar(f.soatVence, !f.soatVence.value);
+  if (n === 2 && !config.consultaAutomatica && !f.soatVence.value) {
+    $('#p-manual').open = true;
+    marcar(f.soatVence, true);
+  }
   if (errores.length) {
     errores[0].focus();
-    const mensajes = { placa: 'Revisa la placa: ABC123 para carro o ABC12D para moto', cedula: 'La cédula debe tener solo números (5 a 10)', nombre: 'Escribe tu nombre', soatVence: 'Escribe la fecha en que vence el SOAT' };
+    const mensajes = { placa: 'Revisa la placa: ABC123 para carro o ABC12D para moto', cedula: 'La cédula debe tener solo números (5 a 10)', nombre: 'Escribe tu nombre', soatVence: 'Pega el resultado del RUNT o escribe la fecha en que vence el SOAT' };
     toast(mensajes[errores[0].name], true);
     return false;
   }
@@ -102,6 +105,40 @@ pedirForm.elements.placa.addEventListener('input', e => {
   prev.innerHTML = PLACA.test(v) ? placaHtml(v, true) : '';
 });
 pedirForm.elements.cedula.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+
+// ---- Leer el texto pegado del RUNT ----
+const hoyIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+function tarjetaLeida(l) {
+  const d = l.datos;
+  const fila = (k, v) => v ? `<div class="fila-dato"><span>${k}</span><b>${esc(v)}</b></div>` : '';
+  return `<div class="leido"><b class="titulo">✓ Datos leídos del RUNT</b>
+    ${fila('Vehículo', [d.marca, d.linea, d.modelo].filter(Boolean).join(' '))}
+    ${fila('Color', d.color)}
+    ${fila('SOAT vence', d.soatVence && fecha(d.soatVence))}
+    ${fila('Técnico-mecánica vence', d.tecnomecanicaVence && fecha(d.tecnomecanicaVence))}
+    ${l.avisos.map(a => `<p>${esc(a)}</p>`).join('')}</div>`;
+}
+
+let lecturaTimer;
+$('#p-texto').addEventListener('input', () => {
+  clearTimeout(lecturaTimer);
+  lecturaTimer = setTimeout(leerTextoPedir, 400);
+});
+async function leerTextoPedir() {
+  const texto = $('#p-texto').value;
+  const caja = $('#p-leido');
+  if (!texto.trim()) { caja.innerHTML = ''; return; }
+  try {
+    const l = await api('/api/runt/leer-texto', { method: 'POST', body: JSON.stringify({ placa: limpiarPlaca(pedirForm.elements.placa.value), texto }) });
+    caja.innerHTML = tarjetaLeida(l);
+    if (l.datos.soatVence) pedirForm.elements.soatVence.value = l.datos.soatVence;
+    if (l.datos.tecnomecanicaVence) pedirForm.elements.tecnomecanicaVence.value = l.datos.tecnomecanicaVence;
+    if (!l.datos.soatVence) $('#p-manual').open = true;
+  } catch (err) {
+    caja.innerHTML = `<div class="leido" style="background:var(--mal-claro);border-color:#f3c3bf"><b class="titulo" style="color:var(--mal)">${esc(err.message)}</b></div>`;
+  }
+}
 
 $$('.chip-copiar').forEach(b => b.onclick = async () => {
   const valor = b.querySelector('b').textContent;
@@ -140,6 +177,8 @@ pedirForm.onsubmit = async e => {
   }
   const boton = e.submitter || $('button[type=submit]', pedirForm);
   boton.disabled = true;
+  const textoBoton = boton.textContent;
+  if (config.consultaAutomatica) boton.textContent = 'Consultando el RUNT…';
   try {
     const datos = datosForm(pedirForm);
     datos.placa = limpiarPlaca(datos.placa);
@@ -153,18 +192,20 @@ pedirForm.onsubmit = async e => {
         ${r.alertas.filter(a => !a.startsWith('Datos sin verificar')).map(a => `<p class="estado aviso">${esc(a)}</p>`).join('')}
         <p class="sub" style="margin:10px 0 0">${pendiente
           ? 'El parqueadero revisará tus datos en el RUNT. Después entrarás a la asignación de cupos según tu puntaje.'
-          : 'Tu vehículo ya estaba verificado. Entrarás en la próxima asignación de cupos.'}</p>
+          : (config.consultaAutomatica ? 'Verificamos tu vehículo en el RUNT.' : 'Tu vehículo ya estaba verificado.') + ' Entrarás en la próxima asignación de cupos.'}</p>
       </div>`;
     irPaso(4);
   } catch (err) {
     toast(err.message, true);
   } finally {
     boton.disabled = false;
+    boton.textContent = textoBoton;
   }
 };
 
 $('#p-otra').onclick = () => {
   pedirForm.reset();
+  $('#p-leido').innerHTML = '';
   $('#p-preview').hidden = true;
   actualizarPuntos();
   irPaso(1);
@@ -347,6 +388,8 @@ async function consultar(placa) {
     const f = $('#v-form');
     f.reset();
     f.hidden = false;
+    $('#v-texto').value = '';
+    $('#c-auto').hidden = !config.consultaAutomatica;
     $('#v-titulo').textContent = (c.registrado ? 'Actualizar ' : 'Registrar ') + c.placa;
     if (v) for (const el of f.elements) {
       if (!el.name || v[el.name] == null) continue;
@@ -355,6 +398,39 @@ async function consultar(placa) {
   } catch (err) { toast(err.message, true); }
 }
 $('#c-form').onsubmit = e => { e.preventDefault(); consultar(limpiarPlaca($('#c-placa-in').value)); };
+
+$('#v-leer').onclick = async () => {
+  try {
+    const l = await api('/api/runt/leer-texto', { method: 'POST', body: JSON.stringify({ placa: placaActual, texto: $('#v-texto').value }) });
+    const f = $('#v-form').elements;
+    const d = l.datos;
+    for (const [campo, valor] of Object.entries({ marca: d.marca, linea: d.linea, modelo: d.modelo, color: d.color,
+      soatVence: d.soatVence, tecnomecanicaVence: d.tecnomecanicaVence })) {
+      if (valor != null) f[campo].value = valor;
+    }
+    if (d.servicio) {
+      const opcion = [...f.servicio.options].find(o => o.value.toLowerCase().startsWith(d.servicio.toLowerCase().slice(0, 5)));
+      if (opcion) f.servicio.value = opcion.value;
+    }
+    f.verificadoEnRunt.value = hoyIso();
+    toast(l.avisos.length ? l.avisos[0] : 'Datos leídos. Revisa y guarda.', l.avisos.length > 0);
+  } catch (err) { toast(err.message, true); }
+};
+
+$('#c-auto').onsubmit = async e => {
+  e.preventDefault();
+  if (!placaActual) { toast('Primero consulta una placa', true); return; }
+  const boton = $('button[type=submit]', e.target);
+  boton.disabled = true;
+  boton.textContent = 'Consultando…';
+  try {
+    await api(`/api/vehiculos/${placaActual}/consulta-runt`, { method: 'POST', body: JSON.stringify(datosForm(e.target)) });
+    toast('Datos traídos del RUNT');
+    consultar(placaActual);
+    actualizarBadge();
+  } catch (err) { toast(err.message, true); }
+  finally { boton.disabled = false; boton.textContent = 'Consultar RUNT'; }
+};
 $('#v-form').onsubmit = async e => {
   e.preventDefault();
   try {
@@ -369,6 +445,9 @@ $('#v-form').onsubmit = async e => {
 (async () => {
   try { config = await api('/api/autoservicio/config'); } catch { /* valores por defecto */ }
   $('#link-runt').href = config.consultaRunt;
+  $('#runt-auto').hidden = !config.consultaAutomatica;
+  $('#runt-manual').hidden = !!config.consultaAutomatica;
+  if (config.consultaAutomatica) $('.pasos li:nth-child(2)').lastChild.textContent = 'RUNT auto';
   actualizarPuntos();
   if (location.hash === '#admin') cambiarModo('admin');
   actualizarBadge();

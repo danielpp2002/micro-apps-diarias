@@ -27,6 +27,12 @@ public class ManejadorErrores {
         return Map.of("error", e.getMessage());
     }
 
+    @ExceptionHandler(co.danielpena.parqueadero.runt.ConsultaRuntException.class)
+    public org.springframework.http.ResponseEntity<Map<String, String>> runt(co.danielpena.parqueadero.runt.ConsultaRuntException e) {
+        HttpStatus estado = e.isCulpaDelUsuario() ? HttpStatus.BAD_REQUEST : HttpStatus.SERVICE_UNAVAILABLE;
+        return org.springframework.http.ResponseEntity.status(estado).body(Map.of("error", e.getMessage()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> validacion(MethodArgumentNotValidException e) {

@@ -7,6 +7,11 @@ import co.danielpena.parqueadero.dominio.Vehiculo;
 import co.danielpena.parqueadero.repositorio.CupoRepository;
 import co.danielpena.parqueadero.repositorio.SolicitudRepository;
 import co.danielpena.parqueadero.repositorio.VehiculoRepository;
+import co.danielpena.parqueadero.runt.ConsultaRuntException;
+import co.danielpena.parqueadero.runt.DatosRunt;
+import co.danielpena.parqueadero.runt.LectorTextoRunt;
+import co.danielpena.parqueadero.runt.ProveedorRunt;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,10 +34,15 @@ public class ParqueaderoService {
     private final CalculadoraPrioridad calculadora;
     private final AsignadorCupos asignador;
     private final Clock clock;
+    private final ProveedorRunt runt;
+    private final int diasCache;
     private final AtomicReference<ResultadoAsignacion> ultimaAsignacion = new AtomicReference<>();
 
     public ParqueaderoService(VehiculoRepository vehiculos, SolicitudRepository solicitudes, CupoRepository cupos,
-                              ReglasPrioridad reglas, Clock clock) {
+                              ReglasPrioridad reglas, Clock clock, ProveedorRunt runt,
+                              @Value("${runt.dias-cache:30}") int diasCache) {
+        this.runt = runt;
+        this.diasCache = diasCache;
         this.vehiculos = vehiculos;
         this.solicitudes = solicitudes;
         this.cupos = cupos;
@@ -100,6 +110,55 @@ public class ParqueaderoService {
         return vehiculos.save(v);
     }
 
+    // ---------- RUNT ----------
+
+    public boolean consultaAutomatica() {
+        return runt.habilitado();
+    }
+
+    /**
+     * Consulta automática (solo si hay proveedor configurado). Si el vehículo ya se verificó hace poco con el
+     * mismo documento, no se vuelve a consultar para no gastar créditos.
+     */
+    @Transactional
+    public Vehiculo consultarRunt(String placa, String tipoDocumento, String documento) {
+        String p = Placas.normalizar(placa);
+        Vehiculo v = vehiculos.findById(p).orElseGet(() -> new Vehiculo(p, Placas.tipo(p)));
+        LocalDate hoy = LocalDate.now(clock);
+        boolean reciente = v.getVerificadoEnRunt() != null
+                && !v.getVerificadoEnRunt().isBefore(hoy.minusDays(diasCache))
+                && documento.equals(v.getPropietarioDocumento());
+        if (reciente) {
+            return v;
+        }
+        DatosRunt d = runt.consultar(p, tipoDocumento == null ? "CC" : tipoDocumento, documento);
+        aplicar(v, d);
+        v.setPropietarioDocumento(documento);
+        v.setVerificadoEnRunt(hoy);
+        v.setAutorizaTratamientoDatos(true);
+        return vehiculos.save(v);
+    }
+
+    /** Lee el texto copiado de la consulta ciudadana del RUNT y revisa que sea de la placa correcta. */
+    public LectorTextoRunt.Lectura leerTextoRunt(String placa, String texto) {
+        String p = Placas.normalizar(placa);
+        LectorTextoRunt.Lectura lectura = LectorTextoRunt.leer(texto);
+        if (lectura.placaEncontrada() != null && !lectura.placaEncontrada().equals(p)) {
+            throw new ConsultaRuntException("El texto pegado es de la placa " + lectura.placaEncontrada() + ", no de " + p, true);
+        }
+        return lectura;
+    }
+
+    private static void aplicar(Vehiculo v, DatosRunt d) {
+        if (d.marca() != null) v.setMarca(d.marca());
+        if (d.linea() != null) v.setLinea(d.linea());
+        if (d.modelo() != null) v.setModelo(d.modelo());
+        if (d.color() != null) v.setColor(d.color());
+        if (d.servicio() != null) v.setServicio(d.servicio());
+        v.setSoatVence(d.soatVence());
+        v.setTecnomecanicaVence(d.tecnomecanicaVence());
+    }
+
     /**
      * Solicitud hecha por la propia persona. Si el vehículo ya estaba verificado se conservan sus datos;
      * si no, se guardan las fechas que declaró y queda pendiente de verificación.
@@ -107,6 +166,16 @@ public class ParqueaderoService {
     @Transactional
     public Solicitud autoservicio(Solicitud solicitud, String cedula, boolean autoriza,
                                   LocalDate soatVence, LocalDate tecnomecanicaVence) {
+        return autoservicio(solicitud, cedula, "CC", autoriza, soatVence, tecnomecanicaVence, null);
+    }
+
+    /**
+     * Con proveedor automático, los datos vienen del RUNT y la solicitud queda verificada.
+     * Sin proveedor, se usan las fechas declaradas o el texto pegado del RUNT y queda pendiente de verificar.
+     */
+    @Transactional
+    public Solicitud autoservicio(Solicitud solicitud, String cedula, String tipoDocumento, boolean autoriza,
+                                  LocalDate soatVence, LocalDate tecnomecanicaVence, String textoRunt) {
         if (!autoriza) {
             throw new DatoInvalidoException("Debes autorizar el tratamiento de tus datos para pedir el cupo");
         }
@@ -116,7 +185,22 @@ public class ParqueaderoService {
         if (yaPidio) {
             throw new DatoInvalidoException("Ya hay una solicitud para la placa " + placa + " con esa cédula");
         }
+        if (runt.habilitado()) {
+            consultarRunt(placa, tipoDocumento, cedula);
+            Vehiculo v = vehiculos.findById(placa).orElseThrow();
+            if (v.getPropietarioNombre() == null) {
+                v.setPropietarioNombre(solicitud.getSolicitanteNombre());
+                vehiculos.save(v);
+            }
+            return solicitudes.save(solicitud);
+        }
         Vehiculo v = vehiculos.findById(placa).orElseGet(() -> new Vehiculo(placa, Placas.tipo(placa)));
+        if (v.getVerificadoEnRunt() == null && textoRunt != null && !textoRunt.isBlank()) {
+            DatosRunt d = leerTextoRunt(placa, textoRunt).datos();
+            aplicar(v, d);
+            soatVence = d.soatVence() != null ? d.soatVence() : soatVence;
+            tecnomecanicaVence = d.tecnomecanicaVence() != null ? d.tecnomecanicaVence() : tecnomecanicaVence;
+        }
         if (v.getVerificadoEnRunt() == null) {
             if (soatVence == null) {
                 throw new DatoInvalidoException("Escribe la fecha de vencimiento del SOAT que aparece en el RUNT");
