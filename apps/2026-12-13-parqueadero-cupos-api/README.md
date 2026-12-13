@@ -29,6 +29,14 @@ El RUNT **no tiene API pública gratuita**. Su servicio web oficial es solo para
 
 <img src="docs/movil-pegar-runt.png" width="260" alt="Pegar el resultado del RUNT">
 
+### Ayudante RUNT: que se llene solo (gratis)
+
+Para no copiar ni pegar nada, instala una sola vez la extensión [Tampermonkey](https://www.tampermonkey.net/) y luego abre `http://localhost:8080/cupoya-runt.user.js` para instalar el ayudante. Funciona en Chrome, Edge y Firefox de PC, y en Firefox para Android.
+
+Con el ayudante, al pulsar **Abrir consulta del RUNT** la app abre la consulta ciudadana con la placa, el tipo y el número de documento ya escritos. **La persona solo resuelve el captcha y pulsa Consultar**; el ayudante toma el resultado, se lo envía a la app y cierra la ventana. El captcha nunca se automatiza.
+
+El ayudante ubica los campos por sus etiquetas ("placa", "documento"...). Si el RUNT cambia su página puede que haya que ajustar `cupoya-runt.user.js`.
+
 ### Modo automático: PlacApi (de pago, opcional)
 
 Con una API key de [PlacApi](https://placapi.com) (desde 349 COP por consulta, sin suscripción), la app consulta el RUNT sola con placa + cédula y la solicitud queda **verificada** de inmediato. Un vehículo verificado hace menos de `runt.dias-cache` días no se vuelve a consultar, para ahorrar créditos.

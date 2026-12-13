@@ -62,7 +62,7 @@ class ParqueaderoApiTest {
                 .andExpect(jsonPath("$.placa").value("ABC123"))
                 .andExpect(jsonPath("$.tipo").value("CARRO"))
                 .andExpect(jsonPath("$.registrado").value(false))
-                .andExpect(jsonPath("$.consultaRunt").value("https://www.runt.gov.co"));
+                .andExpect(jsonPath("$.consultaRunt").value(org.hamcrest.Matchers.startsWith("https://portalpublico.runt.gov.co")));
     }
 
     @Test

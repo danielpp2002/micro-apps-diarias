@@ -267,6 +267,8 @@ textarea {
   width: 100%; resize: vertical; outline: none; background: #fff; color: var(--texto); font-weight: 400;
 }
 textarea:focus { border-color: var(--prim-2); box-shadow: 0 0 0 4px rgba(53, 88, 232, .15); }
+.aviso-ok { background: var(--ok-claro); color: var(--ok); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin: 12px 0 0; font-weight: 600; }
+.aviso-info a { color: var(--prim); font-weight: 700; }
 .aviso-info { background: var(--prim-claro); color: var(--prim); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 16px; }
 .leido { border: 1.5px solid #b6e2cf; background: var(--ok-claro); border-radius: 14px; padding: 14px; margin: -4px 0 14px; font-size: 14px; }
 .leido b.titulo { display: block; color: var(--ok); margin-bottom: 6px; }

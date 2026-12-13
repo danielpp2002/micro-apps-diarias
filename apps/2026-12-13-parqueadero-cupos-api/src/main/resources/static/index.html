@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f3fbf">
+<meta name="cupoya" content="1">
 <title>CupoYa · Parqueadero por placa</title>
 <link rel="stylesheet" href="app.css">
 </head>
@@ -63,7 +64,13 @@
           <button type="button" class="chip-copiar" data-copiar="placa"><small>Placa</small><b id="c-placa">—</b><i>Copiar</i></button>
           <button type="button" class="chip-copiar" data-copiar="cedula"><small>Cédula</small><b id="c-cedula">—</b><i>Copiar</i></button>
         </div>
-        <a id="link-runt" class="btn sec ancho" target="_blank" rel="noopener">1. Abrir consulta del RUNT ↗</a>
+        <button type="button" id="abrir-runt" class="btn sec ancho">1. Abrir consulta del RUNT ↗</button>
+        <div id="ayudante-ok" class="aviso-ok" hidden>✓ Ayudante activo: llenamos placa y cédula por ti. Solo resuelve el captcha y pulsa Consultar; los datos llegan solos.</div>
+        <div id="ayudante-no" class="aviso-info">
+          <b>¿Quieres que se llene solo?</b> Instala una vez el ayudante: primero la extensión
+          <a href="https://www.tampermonkey.net/" target="_blank" rel="noopener">Tampermonkey</a> y luego
+          <a href="cupoya-runt.user.js" target="_blank">este ayudante</a>. Después recarga esta página.
+        </div>
         <ol class="ayuda">
           <li>Elige <b>Placa y propietario</b>, pega los datos y resuelve el captcha.</li>
           <li>En el resultado, selecciona todo (<b>Ctrl+A</b>, o mantén presionado y "Seleccionar todo" en el celular) y cópialo.</li>

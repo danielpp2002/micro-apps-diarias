@@ -120,6 +120,36 @@ function tarjetaLeida(l) {
     ${l.avisos.map(a => `<p>${esc(a)}</p>`).join('')}</div>`;
 }
 
+// ---- Ayudante RUNT (userscript): abre el RUNT con los datos y recibe el resultado ----
+const ORIGEN_RUNT = 'https://portalpublico.runt.gov.co';
+const ayudanteActivo = () => document.documentElement.dataset.cupoyaAyudante === '1';
+function mostrarAyudante() {
+  $('#ayudante-ok').hidden = !ayudanteActivo();
+  $('#ayudante-no').hidden = ayudanteActivo();
+  $('.ayuda').hidden = ayudanteActivo();
+}
+window.addEventListener('cupoya-ayudante', mostrarAyudante);
+
+function abrirRunt(placa, documento, tipoDocumento = 'CC') {
+  const pedido = encodeURIComponent(JSON.stringify({ placa, documento, tipoDocumento, origen: location.origin }));
+  const ventana = window.open(config.consultaRunt, 'cupoya:' + pedido);
+  if (!ventana) toast('Permite las ventanas emergentes para abrir el RUNT', true);
+}
+$('#abrir-runt').onclick = () => abrirRunt(limpiarPlaca(pedirForm.elements.placa.value), pedirForm.elements.cedula.value.trim());
+
+window.addEventListener('message', e => {
+  if (e.origin !== ORIGEN_RUNT || !e.data || e.data.tipo !== 'cupoya-runt' || typeof e.data.texto !== 'string') return;
+  if (!$('#modo-pedir').hidden && pasoActual === 2) {
+    $('#p-texto').value = e.data.texto;
+    leerTextoPedir();
+    toast('Datos recibidos del RUNT');
+  } else if (placaActual && e.data.placa === placaActual) {
+    $('#v-texto').value = e.data.texto;
+    $('#v-leer').click();
+  }
+  window.focus();
+});
+
 let lecturaTimer;
 $('#p-texto').addEventListener('input', () => {
   clearTimeout(lecturaTimer);
@@ -381,10 +411,11 @@ async function consultar(placa) {
         </div>` : ''}
         <ul class="alertas">${c.alertas.map(a => `<li>${esc(a)}</li>`).join('') || '<li class="ok">Todo al día.</li>'}</ul>
         <div class="fila-btns">
-          <a class="btn sec peq" href="${esc(c.consultaRunt)}" target="_blank" rel="noopener">Verificar en RUNT ↗</a>
+          <button type="button" class="btn sec peq" id="c-abrir-runt">Verificar en RUNT ↗</button>
           <a class="btn sec peq" href="${esc(c.consultaSimit)}" target="_blank" rel="noopener">Multas en SIMIT ↗</a>
         </div>
       </div>`;
+    $('#c-abrir-runt').onclick = () => abrirRunt(c.placa, v?.propietarioDocumento || prompt('Documento del propietario') || '');
     const f = $('#v-form');
     f.reset();
     f.hidden = false;
@@ -444,7 +475,7 @@ $('#v-form').onsubmit = async e => {
 /* ---------------- Inicio ---------------- */
 (async () => {
   try { config = await api('/api/autoservicio/config'); } catch { /* valores por defecto */ }
-  $('#link-runt').href = config.consultaRunt;
+  mostrarAyudante();
   $('#runt-auto').hidden = !config.consultaAutomatica;
   $('#runt-manual').hidden = !!config.consultaAutomatica;
   if (config.consultaAutomatica) $('.pasos li:nth-child(2)').lastChild.textContent = 'RUNT auto';
