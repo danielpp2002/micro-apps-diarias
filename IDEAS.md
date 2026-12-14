@@ -7,11 +7,11 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | Día | Fecha | Carpeta | Stack | Idea |
 |---|---|---|---|---|
 | 1 | 2026-12-13 | `2026-12-13-validador-co-api` | Java 17, Spring Boot, JUnit 5 | Validador de NIT (DV DIAN), cédula, placa y celular colombianos |
+| 2 | 2026-12-14 | `2026-12-14-simulador-credito` | React 19, TypeScript, Vite, Vitest + Testing Library | Simulador de crédito con tasa E.A., cuota fija o abono constante, abono extra y tabla de amortización en CSV |
 | extra | 2026-12-13 | `2026-12-13-parqueadero-cupos-api` | Java 17, Spring Boot, JPA/H2, JUnit 5 | Cupos de parqueadero por placa con prioridad y verificación RUNT (pedida por Daniel, no cuenta en la rotación) |
 
 ## En cola (sugerencias, se pueden cambiar)
 
-- React + TypeScript: simulador de cuotas de crédito con tabla de amortización (Vitest + Testing Library)
 - .NET 8 Minimal API: acortador de URLs con estadísticas de clics (xUnit)
 - Angular: tablero Kanban con drag and drop y persistencia local (Jasmine/Karma o Jest)
 - QA: suite Playwright que prueba una app pública de demostración con reporte HTML
@@ -21,6 +21,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - React: conversor de tiempo de zonas horarias para reuniones remotas
 - QA: pruebas de contrato de API con Postman/Newman sobre una API propia
 - Angular + .NET: mini encuesta en tiempo real con SignalR
+- React: comparador de ofertas de empleo (salario, prestaciones, auxilio de transporte, costo de transporte) con salario neto estimado
+- .NET: API de liquidación de prestaciones sociales (cesantías, intereses, prima, vacaciones) con xUnit
 
 ## Reglas de rotación
 
