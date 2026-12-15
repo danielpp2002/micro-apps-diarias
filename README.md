@@ -10,7 +10,13 @@ Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README co
 |---|---|---|---|
 | 1 | [Validador CO API](apps/2026-12-13-validador-co-api) | Java 17 · Spring Boot · JUnit 5 | Valida NIT con dígito de verificación DIAN, cédula, placas y celulares colombianos |
 | 2 | [Simulador de crédito](apps/2026-12-14-simulador-credito) | React 19 · TypeScript · Vite · Vitest | Cuota mensual y tabla de amortización desde la tasa E.A., con abono extra y exportación a CSV |
-| Extra | [Cupos de parqueadero por placa](apps/2026-12-13-parqueadero-cupos-api) | Java 17 · Spring Boot · JPA/H2 · JUnit 5 | Registra vehículos verificados en el RUNT y asigna cupos por prioridad con lista de espera |
+| 3 | [Liquidación de prestaciones API](apps/2026-12-15-liquidacion-prestaciones-api) | .NET 8 · Minimal API · xUnit | Cesantías, intereses, prima y vacaciones a una fecha de corte, con auxilio de transporte y salario integral |
+
+## Apps extra (por pedido)
+
+| App | Stack | Descripción |
+|---|---|---|
+| [Cupos de parqueadero por placa](apps/2026-12-13-parqueadero-cupos-api) | Java 17 · Spring Boot · JPA/H2 · JUnit 5 | Registra vehículos verificados en el RUNT y asigna cupos por prioridad con lista de espera |
 
 ## Retroalimentación
 

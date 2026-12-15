@@ -8,7 +8,13 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 |---|---|---|---|---|
 | 1 | 2026-12-13 | `2026-12-13-validador-co-api` | Java 17, Spring Boot, JUnit 5 | Validador de NIT (DV DIAN), cédula, placa y celular colombianos |
 | 2 | 2026-12-14 | `2026-12-14-simulador-credito` | React 19, TypeScript, Vite, Vitest + Testing Library | Simulador de crédito con tasa E.A., cuota fija o abono constante, abono extra y tabla de amortización en CSV |
-| extra | 2026-12-13 | `2026-12-13-parqueadero-cupos-api` | Java 17, Spring Boot, JPA/H2, JUnit 5 | Cupos de parqueadero por placa con prioridad y verificación RUNT (pedida por Daniel, no cuenta en la rotación) |
+| 3 | 2026-12-15 | `2026-12-15-liquidacion-prestaciones-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Liquidación de cesantías, intereses, prima y vacaciones con año comercial de 360 días y parámetros legales por año |
+
+## Extras (no cuentan en la rotación)
+
+| Fecha | Carpeta | Stack | Idea |
+|---|---|---|---|
+| 2026-12-13 | `2026-12-13-parqueadero-cupos-api` | Java 17, Spring Boot, JPA/H2, JUnit 5 | Cupos de parqueadero por placa con prioridad y verificación RUNT (pedida por Daniel, no cuenta en la rotación) |
 
 ## En cola (sugerencias, se pueden cambiar)
 
@@ -22,7 +28,9 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - QA: pruebas de contrato de API con Postman/Newman sobre una API propia
 - Angular + .NET: mini encuesta en tiempo real con SignalR
 - React: comparador de ofertas de empleo (salario, prestaciones, auxilio de transporte, costo de transporte) con salario neto estimado
-- .NET: API de liquidación de prestaciones sociales (cesantías, intereses, prima, vacaciones) con xUnit
+
+- .NET: calculadora de indemnización por despido sin justa causa (contrato fijo e indefinido) con xUnit
+- QA: pruebas de API con RestAssured + JUnit sobre una de las APIs del repo
 
 ## Reglas de rotación
 
