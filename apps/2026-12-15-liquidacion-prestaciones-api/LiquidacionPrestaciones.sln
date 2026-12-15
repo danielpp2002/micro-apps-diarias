@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{00717850-4B18-4682-B4B5-58B8880B71FC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiquidacionPrestaciones.Api", "src\LiquidacionPrestaciones.Api\LiquidacionPrestaciones.Api.csproj", "{CC0A92EB-0903-48AA-B03B-A1CD5212F367}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{4E394653-51AA-409A-ADD5-187848E7F95E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiquidacionPrestaciones.Tests", "tests\LiquidacionPrestaciones.Tests\LiquidacionPrestaciones.Tests.csproj", "{74B657C6-24D7-4F00-98D7-496AC628A5F6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CC0A92EB-0903-48AA-B03B-A1CD5212F367}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CC0A92EB-0903-48AA-B03B-A1CD5212F367}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CC0A92EB-0903-48AA-B03B-A1CD5212F367}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CC0A92EB-0903-48AA-B03B-A1CD5212F367}.Release|Any CPU.Build.0 = Release|Any CPU
+		{74B657C6-24D7-4F00-98D7-496AC628A5F6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{74B657C6-24D7-4F00-98D7-496AC628A5F6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{74B657C6-24D7-4F00-98D7-496AC628A5F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{74B657C6-24D7-4F00-98D7-496AC628A5F6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{CC0A92EB-0903-48AA-B03B-A1CD5212F367} = {00717850-4B18-4682-B4B5-58B8880B71FC}
+		{74B657C6-24D7-4F00-98D7-496AC628A5F6} = {4E394653-51AA-409A-ADD5-187848E7F95E}
+	EndGlobalSection
+EndGlobal
