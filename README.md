@@ -11,6 +11,7 @@ Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README co
 | 1 | [Validador CO API](apps/2026-12-13-validador-co-api) | Java 17 · Spring Boot · JUnit 5 | Valida NIT con dígito de verificación DIAN, cédula, placas y celulares colombianos |
 | 2 | [Simulador de crédito](apps/2026-12-14-simulador-credito) | React 19 · TypeScript · Vite · Vitest | Cuota mensual y tabla de amortización desde la tasa E.A., con abono extra y exportación a CSV |
 | 3 | [Liquidación de prestaciones API](apps/2026-12-15-liquidacion-prestaciones-api) | .NET 8 · Minimal API · xUnit | Cesantías, intereses, prima y vacaciones a una fecha de corte, con auxilio de transporte y salario integral |
+| 4 | [Tablero de postulaciones](apps/2026-12-16-tablero-postulaciones) | Angular 22 · Signals · CDK · Vitest | Kanban de procesos de selección con drag and drop, aviso de seguimiento a los 10 días y respaldo en JSON |
 
 ## Retroalimentación
 

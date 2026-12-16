@@ -9,11 +9,11 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 1 | 2026-12-13 | `2026-12-13-validador-co-api` | Java 17, Spring Boot, JUnit 5 | Validador de NIT (DV DIAN), cédula, placa y celular colombianos |
 | 2 | 2026-12-14 | `2026-12-14-simulador-credito` | React 19, TypeScript, Vite, Vitest + Testing Library | Simulador de crédito con tasa E.A., cuota fija o abono constante, abono extra y tabla de amortización en CSV |
 | 3 | 2026-12-15 | `2026-12-15-liquidacion-prestaciones-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Liquidación de cesantías, intereses, prima y vacaciones con año comercial de 360 días y parámetros legales por año |
+| 4 | 2026-12-16 | `2026-12-16-tablero-postulaciones` | Angular 22 (standalone, signals, zoneless), Angular CDK, Vitest | Tablero Kanban de postulaciones de empleo con drag and drop, aviso de seguimiento, estadísticas y respaldo JSON |
 
 ## En cola (sugerencias, se pueden cambiar)
 
 - .NET 8 Minimal API: acortador de URLs con estadísticas de clics (xUnit)
-- Angular: tablero Kanban con drag and drop y persistencia local (Jasmine/Karma o Jest)
 - QA: suite Playwright que prueba una app pública de demostración con reporte HTML
 - Java: motor de reglas para turnos de pico y placa configurable por ciudad
 - Node + Express: API de propinas y división de cuentas entre amigos (Jest + Supertest)
@@ -25,6 +25,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 
 - .NET: calculadora de indemnización por despido sin justa causa (contrato fijo e indefinido) con xUnit
 - QA: pruebas de API con RestAssured + JUnit sobre una de las APIs del repo
+- QA: pruebas end-to-end con Playwright del tablero de postulaciones (drag and drop real, importación de respaldo)
+- Angular: generador de carta de presentación a partir de una vacante y un perfil, con plantillas y vista previa
 
 ## Reglas de rotación
 

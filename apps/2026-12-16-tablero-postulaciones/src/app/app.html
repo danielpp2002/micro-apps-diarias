@@ -1,0 +1,143 @@
+<header class="encabezado">
+  <h1>Tablero de postulaciones</h1>
+  <p>Lleva el control de tus procesos de selección: arrastra cada tarjeta a la etapa en la que va.</p>
+</header>
+
+<section class="resumen" aria-label="Resumen">
+  <div class="dato"><strong data-testid="total">{{ estadisticas().total }}</strong> postulaciones</div>
+  <div class="dato"><strong data-testid="activas">{{ estadisticas().activas }}</strong> activas</div>
+  <div class="dato">
+    <strong data-testid="tasa">{{ estadisticas().tasaRespuesta }}%</strong> tasa de respuesta
+  </div>
+  <div class="dato"><strong data-testid="ofertas">{{ estadisticas().ofertas }}</strong> ofertas</div>
+  <div class="dato" [class.alerta]="estadisticas().pendientesSeguimiento > 0">
+    <strong data-testid="seguimiento">{{ estadisticas().pendientesSeguimiento }}</strong> por hacer seguimiento
+  </div>
+</section>
+
+<section class="panel">
+  <form [formGroup]="formulario" (ngSubmit)="agregar()" class="formulario" novalidate>
+    <h2>Nueva postulación</h2>
+    <label>
+      Empresa
+      <input formControlName="empresa" autocomplete="organization" />
+      @if (invalido('empresa')) {
+        <span class="error">La empresa es obligatoria.</span>
+      }
+    </label>
+    <label>
+      Cargo
+      <input formControlName="cargo" />
+      @if (invalido('cargo')) {
+        <span class="error">El cargo es obligatorio.</span>
+      }
+    </label>
+    <label>
+      Modalidad
+      <select formControlName="modalidad">
+        @for (m of modalidades; track m.id) {
+          <option [value]="m.id">{{ m.nombre }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Salario mensual (COP, opcional)
+      <input type="number" formControlName="salario" min="0" step="50000" />
+      @if (invalido('salario')) {
+        <span class="error">El salario no puede ser negativo.</span>
+      }
+    </label>
+    <label>
+      Enlace de la vacante (opcional)
+      <input type="url" formControlName="enlace" placeholder="https://" />
+      @if (invalido('enlace')) {
+        <span class="error">Debe empezar por http:// o https://</span>
+      }
+    </label>
+    <label>
+      Fecha de postulación
+      <input type="date" formControlName="fechaPostulacion" [max]="hoy" />
+    </label>
+    <button type="submit">Agregar</button>
+  </form>
+
+  <div class="herramientas">
+    <h2>Buscar</h2>
+    <label>
+      Empresa o cargo
+      <input
+        type="search"
+        [value]="textoFiltro()"
+        (input)="textoFiltro.set($any($event.target).value)"
+      />
+    </label>
+    <label>
+      Modalidad
+      <select (change)="modalidadFiltro.set($any($event.target).value)">
+        <option value="todas">Todas</option>
+        @for (m of modalidades; track m.id) {
+          <option [value]="m.id">{{ m.nombre }}</option>
+        }
+      </select>
+    </label>
+    <div class="botones">
+      <button type="button" class="secundario" (click)="exportar()">Exportar respaldo</button>
+      <label class="boton secundario">
+        Importar respaldo
+        <input type="file" accept="application/json,.json" (change)="importar($event)" hidden />
+      </label>
+    </div>
+    @if (mensaje(); as m) {
+      <p role="status" [class]="m.tipo">{{ m.texto }}</p>
+    }
+  </div>
+</section>
+
+<main class="tablero" cdkDropListGroup>
+  @for (columna of columnas(); track columna.id) {
+    <section
+      class="columna"
+      [attr.aria-label]="columna.nombre"
+      cdkDropList
+      [cdkDropListData]="columna.id"
+      (cdkDropListDropped)="soltar($event)"
+    >
+      <h2>
+        {{ columna.nombre }} <span class="contador">{{ columna.tarjetas.length }}</span>
+      </h2>
+      @for (p of columna.tarjetas; track p.id) {
+        <article class="tarjeta" cdkDrag [cdkDragData]="p" [attr.data-id]="p.id">
+          <h3>{{ p.cargo }}</h3>
+          <p class="empresa">{{ p.empresa }} · {{ nombreModalidad(p.modalidad) }}</p>
+          @if (p.salario !== null) {
+            <p>{{ p.salario | currency: 'COP' : 'symbol-narrow' : '1.0-0' : 'es-CO' }}</p>
+          }
+          @if (p.enlace) {
+            <p><a [href]="p.enlace" target="_blank" rel="noopener">Ver vacante</a></p>
+          }
+          @if (necesitaSeguimiento(p)) {
+            <p class="aviso">{{ diasSinCambios(p) }} días sin cambios: escribe al reclutador</p>
+          }
+          <div class="acciones">
+            <label>
+              Mover a
+              <select
+                (change)="mover(p.id, $any($event.target).value)"
+                [attr.aria-label]="'Mover ' + p.cargo + ' a'"
+              >
+                @for (e of etapas; track e.id) {
+                  <option [value]="e.id" [selected]="e.id === p.etapa">{{ e.nombre }}</option>
+                }
+              </select>
+            </label>
+            <button type="button" class="eliminar" (click)="eliminar(p)" [attr.aria-label]="'Eliminar ' + p.cargo">
+              ✕
+            </button>
+          </div>
+        </article>
+      } @empty {
+        <p class="vacio">Sin postulaciones</p>
+      }
+    </section>
+  }
+</main>
