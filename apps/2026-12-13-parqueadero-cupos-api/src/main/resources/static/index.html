@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3fbf">
+<meta name="cupoya" content="1">
+<title>CupoYa · Parqueadero por placa</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca">
+    <span class="logo" aria-hidden="true">P</span>
+    <span><strong>CupoYa</strong><small>Parqueadero por placa</small></span>
+  </div>
+  <div class="modo" role="tablist" aria-label="Modo">
+    <button role="tab" data-modo="pedir" class="activo">Pedir cupo</button>
+    <button role="tab" data-modo="admin">Administrar</button>
+  </div>
+</header>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ================= PEDIR CUPO (celular) ================= -->
+<main id="modo-pedir" class="pedir">
+  <ol class="pasos" aria-label="Progreso">
+    <li class="activo"><span>1</span>Tus datos</li>
+    <li><span>2</span>RUNT</li>
+    <li><span>3</span>Beneficios</li>
+  </ol>
+
+  <form id="pedir-form" novalidate>
+    <section class="paso activo" data-paso="1">
+      <h1>Pide tu cupo</h1>
+      <p class="sub">Escribe la placa de tu vehículo y tu cédula.</p>
+      <label class="campo">Placa
+        <input name="placa" id="p-placa" class="placa-input" maxlength="7" autocomplete="off" placeholder="ABC123" required>
+      </label>
+      <div class="placa-preview" id="p-preview" hidden></div>
+      <label class="campo">Cédula del propietario
+        <input name="cedula" inputmode="numeric" maxlength="10" placeholder="1012345678" required>
+      </label>
+      <label class="campo">Tu nombre completo
+        <input name="nombre" autocomplete="name" placeholder="Nombre y apellido" required>
+      </label>
+      <button type="button" class="btn prim ancho" data-ir="2">Continuar</button>
+    </section>
+
+    <section class="paso" data-paso="2">
+      <div id="runt-auto" hidden>
+        <h1>Consulta automática</h1>
+        <p class="sub">Al enviar tu solicitud consultaremos tu vehículo en el RUNT con tu placa y cédula. No tienes que escribir nada más.</p>
+        <div class="aviso-info">Necesitamos tu autorización de datos en el siguiente paso para hacer la consulta.</div>
+        <div class="acciones">
+          <button type="button" class="btn ghost" data-ir="1">Atrás</button>
+          <button type="button" class="btn prim" data-ir="3">Continuar</button>
+        </div>
+      </div>
+      <div id="runt-manual">
+        <h1>Consulta tu vehículo</h1>
+        <p class="sub">La consulta del RUNT es gratis. Tiene un captcha que solo tú puedes resolver.</p>
+        <div class="copiar">
+          <button type="button" class="chip-copiar" data-copiar="placa"><small>Placa</small><b id="c-placa">—</b><i>Copiar</i></button>
+          <button type="button" class="chip-copiar" data-copiar="cedula"><small>Cédula</small><b id="c-cedula">—</b><i>Copiar</i></button>
+        </div>
+        <button type="button" id="abrir-runt" class="btn sec ancho">1. Abrir consulta del RUNT ↗</button>
+        <div id="ayudante-ok" class="aviso-ok" hidden>✓ Ayudante activo: llenamos placa y cédula por ti. Solo resuelve el captcha y pulsa Consultar; los datos llegan solos.</div>
+        <div id="ayudante-no" class="aviso-info">
+          <b>¿Quieres que se llene solo?</b> Instala una vez el ayudante: primero la extensión
+          <a href="https://www.tampermonkey.net/" target="_blank" rel="noopener">Tampermonkey</a> y luego
+          <a href="cupoya-runt.user.js" target="_blank">este ayudante</a>. Después recarga esta página.
+        </div>
+        <ol class="ayuda">
+          <li>Elige <b>Placa y propietario</b>, pega los datos y resuelve el captcha.</li>
+          <li>En el resultado, selecciona todo (<b>Ctrl+A</b>, o mantén presionado y "Seleccionar todo" en el celular) y cópialo.</li>
+          <li>Vuelve y pégalo aquí abajo. Leemos los datos por ti.</li>
+        </ol>
+        <label class="campo">2. Pega aquí el resultado del RUNT
+          <textarea name="textoRunt" id="p-texto" rows="4" placeholder="Pega todo el texto de la página del RUNT"></textarea>
+        </label>
+        <div id="p-leido"></div>
+        <details id="p-manual" class="manual">
+          <summary>Prefiero escribir las fechas</summary>
+          <div class="dos">
+            <label class="campo">SOAT vence
+              <input type="date" name="soatVence">
+            </label>
+            <label class="campo">Técnico-mecánica vence
+              <input type="date" name="tecnomecanicaVence">
+              <small>Déjala vacía si tu vehículo es nuevo y está exento.</small>
+            </label>
+          </div>
+        </details>
+        <div class="acciones">
+          <button type="button" class="btn ghost" data-ir="1">Atrás</button>
+          <button type="button" class="btn prim" data-ir="3">Continuar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="paso" data-paso="3">
+      <h1>Tus beneficios</h1>
+      <p class="sub">Suman puntos para tener prioridad en la asignación.</p>
+      <div class="opciones">
+        <label class="opcion"><input type="checkbox" name="discapacidad"><span><b>Discapacidad</b><small>+100 · acceso a cupos preferenciales</small></span></label>
+        <label class="opcion"><input type="checkbox" name="movilidadReducida"><span><b>Embarazo o movilidad reducida</b><small>+60</small></span></label>
+        <label class="opcion"><input type="checkbox" name="jornadaCompleta"><span><b>Me quedo todo el día</b><small>+40</small></span></label>
+      </div>
+      <div class="dos">
+        <label class="campo">Personas que viajan contigo
+          <div class="contador"><button type="button" data-paso-num="-1" data-para="ocupantes">−</button><input name="ocupantes" type="number" min="1" max="9" value="1" readonly><button type="button" data-paso-num="1" data-para="ocupantes">+</button></div>
+          <small>Incluyéndote. +10 por acompañante, máximo 3.</small>
+        </label>
+        <label class="campo">Años en la empresa
+          <div class="contador"><button type="button" data-paso-num="-1" data-para="antiguedadAnios">−</button><input name="antiguedadAnios" type="number" min="0" max="60" value="0" readonly><button type="button" data-paso-num="1" data-para="antiguedadAnios">+</button></div>
+          <small>+2 por año, máximo 5.</small>
+        </label>
+      </div>
+      <div class="puntos-vivo">Tu puntaje estimado: <b id="p-puntos">0</b></div>
+      <label class="opcion legal"><input type="checkbox" name="autorizaTratamientoDatos" required><span><small>Autorizo el tratamiento de mis datos personales para gestionar el cupo de parqueadero, conforme a la Ley 1581 de 2012.</small></span></label>
+      <div class="acciones">
+        <button type="button" class="btn ghost" data-ir="2">Atrás</button>
+        <button type="submit" class="btn prim">Enviar solicitud</button>
+      </div>
+    </section>
+
+    <section class="paso" data-paso="4">
+      <div class="exito">
+        <div class="check" aria-hidden="true">✓</div>
+        <h1>¡Solicitud enviada!</h1>
+        <div id="p-resultado"></div>
+        <button type="button" class="btn sec ancho" id="p-otra">Hacer otra solicitud</button>
+      </div>
+    </section>
+  </form>
+</main>
+
+<!-- ================= ADMINISTRAR ================= -->
+<div id="modo-admin" class="admin" hidden>
+  <nav class="menu" aria-label="Secciones">
+    <button data-vista="resumen" class="activo"><span class="ico">▦</span>Resumen</button>
+    <button data-vista="verificar"><span class="ico">✓</span>Verificar<em id="badge-pend" hidden></em></button>
+    <button data-vista="solicitudes"><span class="ico">☰</span>Solicitudes</button>
+    <button data-vista="cupos"><span class="ico">▣</span>Cupos</button>
+    <button data-vista="asignacion"><span class="ico">★</span>Asignar</button>
+    <button data-vista="consulta"><span class="ico">⌕</span>Placa</button>
+  </nav>
+
+  <main class="contenido">
+    <section class="vista activo" id="v-resumen">
+      <h1>Resumen</h1>
+      <div class="kpis" id="kpis"></div>
+      <div class="tarjeta">
+        <h2>Cómo se decide</h2>
+        <p class="sub">Puntaje de mayor a menor; si empatan, gana quien pidió primero. Los cupos preferenciales son solo para personas con discapacidad. No entra a la asignación un vehículo sin verificar en el RUNT, sin autorización de datos o con SOAT o técnico-mecánica vencidos.</p>
+        <button class="btn prim" data-saltar="asignacion">Ir a asignar cupos</button>
+      </div>
+    </section>
+
+    <section class="vista" id="v-verificar">
+      <h1>Pendientes de verificar</h1>
+      <p class="sub">Solicitudes hechas desde el celular. Compara con el RUNT y confirma.</p>
+      <div id="lista-pend" class="lista"></div>
+    </section>
+
+    <section class="vista" id="v-solicitudes">
+      <div class="titulo-fila"><h1>Solicitudes</h1><button class="btn sec" id="btn-nueva">+ Nueva</button></div>
+      <form id="s-form" class="tarjeta" hidden>
+        <h2>Nueva solicitud</h2>
+        <div class="rejilla">
+          <label class="campo">Placa <input name="placa" class="placa-input" required maxlength="7"></label>
+          <label class="campo">Nombre <input name="solicitanteNombre" required></label>
+          <label class="campo">Documento <input name="solicitanteDocumento" inputmode="numeric" required></label>
+          <label class="campo">Personas <input name="ocupantes" type="number" min="1" max="9" value="1"></label>
+          <label class="campo">Años de antigüedad <input name="antiguedadAnios" type="number" min="0" max="60" value="0"></label>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" name="discapacidad"> Discapacidad</label>
+          <label><input type="checkbox" name="movilidadReducida"> Embarazo o movilidad reducida</label>
+          <label><input type="checkbox" name="jornadaCompleta"> Todo el día</label>
+        </div>
+        <button class="btn prim" type="submit">Registrar</button>
+      </form>
+      <div id="lista-sol" class="lista"></div>
+    </section>
+
+    <section class="vista" id="v-cupos">
+      <h1>Cupos</h1>
+      <div class="tarjeta">
+        <h2>Crear cupos</h2>
+        <div class="rejilla tres">
+          <label class="campo">Preferenciales <input id="l-pref" type="number" min="0" value="0"></label>
+          <label class="campo">Carros <input id="l-carros" type="number" min="0" value="0"></label>
+          <label class="campo">Motos <input id="l-motos" type="number" min="0" value="0"></label>
+        </div>
+        <button class="btn prim" id="l-crear">Crear</button>
+      </div>
+      <div class="leyenda"><span class="dot pref"></span>Preferencial <span class="dot carro"></span>Carro <span class="dot moto"></span>Moto</div>
+      <div id="mapa" class="mapa"></div>
+    </section>
+
+    <section class="vista" id="v-asignacion">
+      <div class="titulo-fila"><h1>Asignación</h1><button class="btn prim" id="a-ejecutar">Asignar cupos</button></div>
+      <div id="a-resultado"><p class="vacio">Pulsa <b>Asignar cupos</b> para calcular quién recibe cada espacio.</p></div>
+    </section>
+
+    <section class="vista" id="v-consulta">
+      <h1>Consultar placa</h1>
+      <form id="c-form" class="buscador">
+        <input id="c-placa-in" class="placa-input" maxlength="7" placeholder="ABC123" aria-label="Placa">
+        <button class="btn prim">Consultar</button>
+      </form>
+      <form id="c-auto" class="tarjeta" hidden>
+        <h2>Consulta automática en el RUNT</h2>
+        <div class="rejilla">
+          <label class="campo">Tipo de documento <select name="tipoDocumento"><option>CC</option><option>CE</option><option>NIT</option><option>PA</option><option>PPT</option></select></label>
+          <label class="campo">Documento del propietario <input name="documento" inputmode="numeric" required></label>
+        </div>
+        <div class="checks"><label><input type="checkbox" name="autorizaTratamientoDatos" required> El propietario autorizó el tratamiento de sus datos</label></div>
+        <button class="btn prim" type="submit">Consultar RUNT</button>
+      </form>
+      <div id="c-resultado"></div>
+      <form id="v-form" class="tarjeta" hidden>
+        <h2 id="v-titulo">Datos del vehículo</h2>
+        <p class="sub">Abre la consulta ciudadana del RUNT, copia todo el resultado y pégalo aquí: llenamos el formulario por ti. El RUNT no muestra el nombre del propietario: pídeselo a la persona.</p>
+        <div class="pegar">
+          <textarea id="v-texto" rows="3" placeholder="Pega aquí el texto de la consulta del RUNT"></textarea>
+          <button type="button" class="btn sec" id="v-leer">Leer datos</button>
+        </div>
+        <div class="rejilla">
+          <label class="campo">Marca <input name="marca"></label>
+          <label class="campo">Línea <input name="linea"></label>
+          <label class="campo">Modelo <input name="modelo" type="number" min="1950" max="2030"></label>
+          <label class="campo">Color <input name="color"></label>
+          <label class="campo">Servicio <select name="servicio"><option>Particular</option><option>Público</option><option>Oficial</option></select></label>
+          <label class="campo">Propietario <input name="propietarioNombre"></label>
+          <label class="campo">Documento <input name="propietarioDocumento" inputmode="numeric"></label>
+          <label class="campo">SOAT vence <input name="soatVence" type="date"></label>
+          <label class="campo">Técnico-mecánica vence <input name="tecnomecanicaVence" type="date"></label>
+          <label class="campo">Verificado en RUNT el <input name="verificadoEnRunt" type="date"></label>
+        </div>
+        <div class="checks"><label><input type="checkbox" name="autorizaTratamientoDatos"> El propietario autoriza el tratamiento de sus datos (Ley 1581 de 2012)</label></div>
+        <button class="btn prim" type="submit">Guardar vehículo</button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

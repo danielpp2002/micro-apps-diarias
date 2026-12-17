@@ -12,6 +12,12 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 4 | 2026-12-16 | `2026-12-16-tablero-postulaciones` | Angular 22 (standalone, signals, zoneless), Angular CDK, Vitest | Tablero Kanban de postulaciones de empleo con drag and drop, aviso de seguimiento, estadísticas y respaldo JSON |
 | 5 | 2026-12-17 | `2026-12-17-e2e-tablero-postulaciones` | QA: Playwright + TypeScript, axe-core | Suite E2E del tablero de postulaciones con Page Object Model, reloj simulado, drag and drop real, respaldo JSON, accesibilidad WCAG y proyecto móvil |
 
+## Extras (no cuentan en la rotación)
+
+| Fecha | Carpeta | Stack | Idea |
+|---|---|---|---|
+| 2026-12-13 | `2026-12-13-parqueadero-cupos-api` | Java 17, Spring Boot, JPA/H2, JUnit 5 | Cupos de parqueadero por placa con prioridad y verificación RUNT (pedida por Daniel, no cuenta en la rotación) |
+
 ## En cola (sugerencias, se pueden cambiar)
 
 - .NET 8 Minimal API: acortador de URLs con estadísticas de clics (xUnit)
