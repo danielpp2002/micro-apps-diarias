@@ -4,6 +4,10 @@ Una micro app nueva cada día, construida con las tecnologías que piden las vac
 
 Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README con cómo ejecutarla y sus tests corren en [CI](.github/workflows/ci.yml) en cada cambio.
 
+## Demo en vivo
+
+Las apps de frontend se publican en **https://danielpp2002.github.io/micro-apps-diarias/** (GitHub Pages) en cada cambio a `main`.
+
 ## Catálogo
 
 | Día | App | Stack | Descripción |
