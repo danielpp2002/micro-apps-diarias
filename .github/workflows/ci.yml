@@ -41,6 +41,9 @@ jobs:
         if: hashFiles(format('{0}/**/*.csproj', matrix.app)) != ''
         with:
           dotnet-version: '8.0.x'
+      - name: Navegador para Playwright
+        if: hashFiles(format('{0}/playwright.config.ts', matrix.app)) != ''
+        run: npm ci && npx playwright install --with-deps chromium
       - name: Tests
         run: |
           if [ -f pom.xml ]; then mvn -B test
@@ -48,3 +51,14 @@ jobs:
           elif ls *.sln >/dev/null 2>&1 || find . -name '*.csproj' | grep -q .; then dotnet test
           else echo "Sin tests reconocidos"; exit 1
           fi
+      - name: Nombre del reporte
+        id: reporte
+        if: always()
+        run: echo "nombre=reporte-$(basename '${{ matrix.app }}')" >> "$GITHUB_OUTPUT"
+      - name: Subir reporte HTML de Playwright
+        uses: actions/upload-artifact@v4
+        if: always() && hashFiles(format('{0}/playwright-report/index.html', matrix.app)) != ''
+        with:
+          name: ${{ steps.reporte.outputs.nombre }}
+          path: ${{ matrix.app }}/playwright-report
+          retention-days: 14

@@ -1,0 +1,24 @@
+{
+  "name": "e2e-tablero-postulaciones",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Suite end-to-end con Playwright para el tablero de postulaciones (Angular).",
+  "scripts": {
+    "preparar": "node scripts/preparar-app.mjs",
+    "servir": "node scripts/servidor.mjs",
+    "lint": "tsc --noEmit",
+    "test": "npm run lint && npm run preparar && playwright test",
+    "test:ui": "playwright test --ui",
+    "reporte": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.0"
+  },
+  "overrides": {
+    "playwright-core": "$@playwright/test"
+  }
+}

@@ -10,6 +10,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 2 | 2026-12-14 | `2026-12-14-simulador-credito` | React 19, TypeScript, Vite, Vitest + Testing Library | Simulador de crédito con tasa E.A., cuota fija o abono constante, abono extra y tabla de amortización en CSV |
 | 3 | 2026-12-15 | `2026-12-15-liquidacion-prestaciones-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Liquidación de cesantías, intereses, prima y vacaciones con año comercial de 360 días y parámetros legales por año |
 | 4 | 2026-12-16 | `2026-12-16-tablero-postulaciones` | Angular 22 (standalone, signals, zoneless), Angular CDK, Vitest | Tablero Kanban de postulaciones de empleo con drag and drop, aviso de seguimiento, estadísticas y respaldo JSON |
+| 5 | 2026-12-17 | `2026-12-17-e2e-tablero-postulaciones` | QA: Playwright + TypeScript, axe-core | Suite E2E del tablero de postulaciones con Page Object Model, reloj simulado, drag and drop real, respaldo JSON, accesibilidad WCAG y proyecto móvil |
 
 ## En cola (sugerencias, se pueden cambiar)
 
@@ -25,8 +26,9 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 
 - .NET: calculadora de indemnización por despido sin justa causa (contrato fijo e indefinido) con xUnit
 - QA: pruebas de API con RestAssured + JUnit sobre una de las APIs del repo
-- QA: pruebas end-to-end con Playwright del tablero de postulaciones (drag and drop real, importación de respaldo)
 - Angular: generador de carta de presentación a partir de una vacante y un perfil, con plantillas y vista previa
+- QA: pruebas de regresión visual con Playwright (toHaveScreenshot) del simulador de crédito en escritorio y móvil
+- Java: API de inventario de equipos de una oficina con préstamos, devoluciones y alertas de mantenimiento (Spring Data JPA + Testcontainers)
 
 ## Reglas de rotación
 

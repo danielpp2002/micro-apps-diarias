@@ -29,7 +29,7 @@ button, .boton { background: #1d4ed8; color: #fff; border: none; cursor: pointer
 .acciones { display: flex; align-items: end; gap: .5rem; }
 .acciones label { flex: 1; }
 .eliminar { background: transparent; color: #b91c1c; padding: .3rem .5rem; }
-.vacio { color: #94a3b8; text-align: center; }
+.vacio { color: #475569; text-align: center; }
 .cdk-drag-preview { box-shadow: 0 4px 12px rgb(0 0 0 / .25); border-radius: 6px; background: #fff; padding: .6rem; }
 .cdk-drag-placeholder { opacity: .3; }
 @media (max-width: 900px) { .panel { grid-template-columns: 1fr; } }
