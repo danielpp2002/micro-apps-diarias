@@ -12,6 +12,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 4 | 2026-12-16 | `2026-12-16-tablero-postulaciones` | Angular 22 (standalone, signals, zoneless), Angular CDK, Vitest | Tablero Kanban de postulaciones de empleo con drag and drop, aviso de seguimiento, estadísticas y respaldo JSON |
 | 5 | 2026-12-17 | `2026-12-17-e2e-tablero-postulaciones` | QA: Playwright + TypeScript, axe-core | Suite E2E del tablero de postulaciones con Page Object Model, reloj simulado, drag and drop real, respaldo JSON, accesibilidad WCAG y proyecto móvil |
 | 6 | 2026-12-20 | `2026-12-20-pico-placa-api` | Java 17, Spring Boot, JUnit 5, MockMvc | Motor de reglas de pico y placa configurable por ciudad (paridad o día de la semana, franjas, motos) con festivos de Colombia calculados |
+| 7 | 2026-12-20 | `2026-12-20-comparador-ofertas` | React 19, TypeScript, Vite, Vitest + Testing Library | Comparador de hasta 4 ofertas de empleo (laboral, integral, prestación de servicios) por ingreso anual real con aportes, prestaciones y costo de transporte |
 
 ## En cola (sugerencias, se pueden cambiar)
 
@@ -22,7 +23,6 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - React: conversor de tiempo de zonas horarias para reuniones remotas
 - QA: pruebas de contrato de API con Postman/Newman sobre una API propia
 - Angular + .NET: mini encuesta en tiempo real con SignalR
-- React: comparador de ofertas de empleo (salario, prestaciones, auxilio de transporte, costo de transporte) con salario neto estimado
 
 - .NET: calculadora de indemnización por despido sin justa causa (contrato fijo e indefinido) con xUnit
 - QA: pruebas de API con RestAssured + JUnit sobre una de las APIs del repo
@@ -31,6 +31,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - Java: API de inventario de equipos de una oficina con préstamos, devoluciones y alertas de mantenimiento (Spring Data JPA + Testcontainers)
 - React: calendario de días hábiles de Colombia (festivos, conteo de días hábiles entre fechas para términos legales y entregas)
 - Java: planificador de turnos de soporte con rotación justa, festivos y exportación a iCal (Spring Boot + JUnit)
+- .NET: API de cálculo de retención en la fuente por salarios (procedimiento 1, UVT por año) con xUnit
+- QA: pruebas de accesibilidad y de componentes del comparador de ofertas con Playwright + axe en móvil
 
 ## Reglas de rotación
 

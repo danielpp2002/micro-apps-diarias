@@ -14,6 +14,7 @@ Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README co
 | 4 | [Tablero de postulaciones](apps/2026-12-16-tablero-postulaciones) | Angular 22 · Signals · CDK · Vitest | Kanban de procesos de selección con drag and drop, aviso de seguimiento a los 10 días y respaldo en JSON |
 | 5 | [Pruebas E2E del tablero](apps/2026-12-17-e2e-tablero-postulaciones) | QA · Playwright · TypeScript · axe-core | 37 pruebas end-to-end del tablero con Page Object Model, reloj simulado, drag and drop real, accesibilidad WCAG y celular emulado |
 | 6 | [¿Tengo pico y placa? API](apps/2026-12-20-pico-placa-api) | Java 17 · Spring Boot · JUnit 5 · MockMvc | Motor de reglas de pico y placa configurable por ciudad, con franjas, motos y festivos de Colombia calculados |
+| 7 | [Comparador de ofertas de empleo](apps/2026-12-20-comparador-ofertas) | React 19 · TypeScript · Vite · Vitest | Compara hasta 4 ofertas (laboral, integral o prestación de servicios) por lo que de verdad dejan al año, con aportes, prestaciones y transporte |
 
 ## Retroalimentación
 
