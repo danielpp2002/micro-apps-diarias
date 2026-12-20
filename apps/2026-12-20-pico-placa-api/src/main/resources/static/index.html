@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>¿Tengo pico y placa?</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    form { display: grid; gap: .75rem; grid-template-columns: 1fr 1fr; }
+    label { display: grid; gap: .25rem; font-size: .9rem; }
+    input, select, button { font: inherit; padding: .5rem; border: 1px solid #9ca3af; border-radius: .4rem; }
+    button { grid-column: 1 / -1; background: #1d4ed8; color: #fff; border: 0; cursor: pointer; }
+    .resultado { margin-top: 1.5rem; padding: 1rem; border-radius: .5rem; }
+    .si { background: #dcfce7; } .no { background: #fee2e2; }
+    ul { padding-left: 1.2rem; }
+  </style>
+</head>
+<body>
+  <h1>¿Tengo pico y placa?</h1>
+  <form id="formulario">
+    <label>Ciudad <select id="ciudad" required></select></label>
+    <label>Placa <input id="placa" placeholder="ABC123 o ABC12D" required></label>
+    <label>Fecha y hora <input id="fechaHora" type="datetime-local"></label>
+    <label>Mes del calendario <input id="mes" type="month"></label>
+    <button type="submit">Consultar</button>
+  </form>
+  <div id="resultado" class="resultado" hidden role="status"></div>
+  <h2 id="tituloCalendario" hidden>Días con restricción</h2>
+  <ul id="calendario"></ul>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    fetch('api/ciudades').then((r) => r.json()).then((ciudades) => {
+      for (const c of ciudades) $('ciudad').add(new Option(c.nombre, c.id));
+    });
+    $('formulario').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const params = new URLSearchParams({ ciudad: $('ciudad').value, placa: $('placa').value });
+      if ($('fechaHora').value) params.set('fechaHora', $('fechaHora').value + ':00');
+      const respuesta = await fetch('api/pico-placa?' + params);
+      const datos = await respuesta.json();
+      const caja = $('resultado');
+      caja.hidden = false;
+      caja.className = 'resultado ' + (respuesta.ok && datos.puedeCircular ? 'si' : 'no');
+      caja.textContent = respuesta.ok
+        ? datos.mensaje + (datos.proximaRestriccion ? '. Próxima restricción: ' + datos.proximaRestriccion : '')
+        : datos.detail;
+      $('calendario').replaceChildren();
+      $('tituloCalendario').hidden = true;
+      if (!respuesta.ok) return;
+      const paramsMes = new URLSearchParams({ ciudad: $('ciudad').value, placa: $('placa').value });
+      if ($('mes').value) paramsMes.set('mes', $('mes').value);
+      const dias = await (await fetch('api/pico-placa/calendario?' + paramsMes)).json();
+      $('tituloCalendario').hidden = false;
+      for (const d of dias) {
+        const li = document.createElement('li');
+        li.textContent = `${d.diaSemana} ${d.fecha}: ${d.franjas.join(' y ')}`;
+        $('calendario').append(li);
+      }
+    });
+  </script>
+</body>
+</html>

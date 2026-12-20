@@ -11,12 +11,12 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 3 | 2026-12-15 | `2026-12-15-liquidacion-prestaciones-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Liquidación de cesantías, intereses, prima y vacaciones con año comercial de 360 días y parámetros legales por año |
 | 4 | 2026-12-16 | `2026-12-16-tablero-postulaciones` | Angular 22 (standalone, signals, zoneless), Angular CDK, Vitest | Tablero Kanban de postulaciones de empleo con drag and drop, aviso de seguimiento, estadísticas y respaldo JSON |
 | 5 | 2026-12-17 | `2026-12-17-e2e-tablero-postulaciones` | QA: Playwright + TypeScript, axe-core | Suite E2E del tablero de postulaciones con Page Object Model, reloj simulado, drag and drop real, respaldo JSON, accesibilidad WCAG y proyecto móvil |
+| 6 | 2026-12-20 | `2026-12-20-pico-placa-api` | Java 17, Spring Boot, JUnit 5, MockMvc | Motor de reglas de pico y placa configurable por ciudad (paridad o día de la semana, franjas, motos) con festivos de Colombia calculados |
 
 ## En cola (sugerencias, se pueden cambiar)
 
 - .NET 8 Minimal API: acortador de URLs con estadísticas de clics (xUnit)
 - QA: suite Playwright que prueba una app pública de demostración con reporte HTML
-- Java: motor de reglas para turnos de pico y placa configurable por ciudad
 - Node + Express: API de propinas y división de cuentas entre amigos (Jest + Supertest)
 - .NET: lector de extractos bancarios CSV que categoriza gastos (xUnit)
 - React: conversor de tiempo de zonas horarias para reuniones remotas
@@ -29,6 +29,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - Angular: generador de carta de presentación a partir de una vacante y un perfil, con plantillas y vista previa
 - QA: pruebas de regresión visual con Playwright (toHaveScreenshot) del simulador de crédito en escritorio y móvil
 - Java: API de inventario de equipos de una oficina con préstamos, devoluciones y alertas de mantenimiento (Spring Data JPA + Testcontainers)
+- React: calendario de días hábiles de Colombia (festivos, conteo de días hábiles entre fechas para términos legales y entregas)
+- Java: planificador de turnos de soporte con rotación justa, festivos y exportación a iCal (Spring Boot + JUnit)
 
 ## Reglas de rotación
 
