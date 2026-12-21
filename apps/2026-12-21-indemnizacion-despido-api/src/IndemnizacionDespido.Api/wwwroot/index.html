@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indemnización por despido sin justa causa</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1f2933; }
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; }
+    label { display: flex; flex-direction: column; font-size: .9rem; gap: .25rem; }
+    input, select { padding: .45rem; font-size: 1rem; }
+    .check { flex-direction: row; align-items: center; gap: .5rem; }
+    button { grid-column: span 2; padding: .6rem; font-size: 1rem; background: #1d4ed8; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+    th, td { text-align: left; padding: .45rem; border-bottom: 1px solid #e4e7eb; vertical-align: top; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    .total { font-size: 1.6rem; font-weight: 700; margin: 1.5rem 0 .25rem; }
+    .error { color: #b91c1c; }
+    .nota { font-size: .9rem; color: #52606d; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Indemnización por despido sin justa causa</h1>
+  <p class="nota">Artículo 64 del Código Sustantivo del Trabajo (Colombia). Uso educativo: confirma siempre con un abogado laboral o con el Ministerio del Trabajo.</p>
+  <form id="formulario">
+    <label>Tipo de contrato
+      <select name="tipoContrato" id="tipo">
+        <option value="Indefinido">Término indefinido</option>
+        <option value="TerminoFijo">Término fijo</option>
+        <option value="ObraLabor">Obra o labor</option>
+      </select>
+    </label>
+    <label>Salario mensual (COP) <input type="number" name="salarioMensual" required min="1" value="2500000"></label>
+    <label>Fecha de ingreso <input type="date" name="fechaIngreso" required value="2023-03-01"></label>
+    <label>Fecha de terminación <input type="date" name="fechaTerminacion" required value="2026-12-15"></label>
+    <label id="campoFin" hidden><span id="etiquetaFin">Fecha de vencimiento del contrato</span>
+      <input type="date" name="fechaFinPactada">
+    </label>
+    <label class="check"><input type="checkbox" name="conJustaCausa"> El despido fue con justa causa</label>
+    <button type="submit">Calcular</button>
+  </form>
+  <div id="resultado" aria-live="polite"></div>
+  <script>
+    const pesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+    const escapar = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const tipo = document.getElementById('tipo');
+
+    tipo.addEventListener('change', () => {
+      document.getElementById('campoFin').hidden = tipo.value === 'Indefinido';
+      document.getElementById('etiquetaFin').textContent = tipo.value === 'TerminoFijo'
+        ? 'Fecha de vencimiento del contrato' : 'Fecha estimada de fin de la obra';
+    });
+
+    document.getElementById('formulario').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const cuerpo = {
+        tipoContrato: f.get('tipoContrato'),
+        fechaIngreso: f.get('fechaIngreso'),
+        fechaTerminacion: f.get('fechaTerminacion'),
+        salarioMensual: Number(f.get('salarioMensual')),
+        fechaFinPactada: f.get('tipoContrato') !== 'Indefinido' && f.get('fechaFinPactada') ? f.get('fechaFinPactada') : null,
+        conJustaCausa: f.get('conJustaCausa') === 'on',
+      };
+      const salida = document.getElementById('resultado');
+      const r = await fetch('/api/indemnizaciones', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo),
+      });
+      const datos = await r.json();
+      if (!r.ok) {
+        const mensajes = Object.values(datos.errors ?? { error: [datos.title] }).flat();
+        salida.innerHTML = mensajes.map(m => `<p class="error">${escapar(m)}</p>`).join('');
+        return;
+      }
+      const t = datos.tiempoServicio;
+      const filas = datos.lineas.map(l => `<tr><td>${escapar(l.concepto)}<br><span class="nota">${escapar(l.explicacion)}</span></td>
+        <td class="num">${l.diasSalario.toLocaleString('es-CO', { maximumFractionDigits: 2 })}</td></tr>`).join('');
+      salida.innerHTML = `
+        <p class="total">${pesos.format(datos.valor)}</p>
+        <p class="nota">${escapar(datos.regla)}</p>
+        <table>
+          <thead><tr><th>Concepto</th><th class="num">Días de salario</th></tr></thead>
+          <tbody>${filas}</tbody>
+          <tfoot><tr><th>Total (${pesos.format(datos.salarioDiario)} por día)</th><th class="num">${datos.diasIndemnizacion.toLocaleString('es-CO')}</th></tr></tfoot>
+        </table>
+        <p class="nota">Tiempo de servicio: ${t.anios} año(s), ${t.meses} mes(es) y ${t.dias} día(s) · Salario = ${datos.salariosMinimosDevengados} SMMLV de ${datos.anioParametros} (${pesos.format(datos.salarioMinimo)})</p>
+        ${datos.notas.map(n => `<p class="nota">${escapar(n)}</p>`).join('')}`;
+    });
+  </script>
+</body>
+</html>

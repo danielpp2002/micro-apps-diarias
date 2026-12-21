@@ -13,6 +13,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 5 | 2026-12-17 | `2026-12-17-e2e-tablero-postulaciones` | QA: Playwright + TypeScript, axe-core | Suite E2E del tablero de postulaciones con Page Object Model, reloj simulado, drag and drop real, respaldo JSON, accesibilidad WCAG y proyecto móvil |
 | 6 | 2026-12-20 | `2026-12-20-pico-placa-api` | Java 17, Spring Boot, JUnit 5, MockMvc | Motor de reglas de pico y placa configurable por ciudad (paridad o día de la semana, franjas, motos) con festivos de Colombia calculados |
 | 7 | 2026-12-20 | `2026-12-20-comparador-ofertas` | React 19, TypeScript, Vite, Vitest + Testing Library | Comparador de hasta 4 ofertas de empleo (laboral, integral, prestación de servicios) por ingreso anual real con aportes, prestaciones y costo de transporte |
+| 8 | 2026-12-21 | `2026-12-21-indemnizacion-despido-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Indemnización por despido sin justa causa (art. 64 CST) para contratos indefinido, fijo y obra o labor, con tope de 10 SMMLV y aviso de régimen de transición |
 
 ## En cola (sugerencias, se pueden cambiar)
 
@@ -24,7 +25,6 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - QA: pruebas de contrato de API con Postman/Newman sobre una API propia
 - Angular + .NET: mini encuesta en tiempo real con SignalR
 
-- .NET: calculadora de indemnización por despido sin justa causa (contrato fijo e indefinido) con xUnit
 - QA: pruebas de API con RestAssured + JUnit sobre una de las APIs del repo
 - Angular: generador de carta de presentación a partir de una vacante y un perfil, con plantillas y vista previa
 - QA: pruebas de regresión visual con Playwright (toHaveScreenshot) del simulador de crédito en escritorio y móvil
@@ -33,6 +33,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - Java: planificador de turnos de soporte con rotación justa, festivos y exportación a iCal (Spring Boot + JUnit)
 - .NET: API de cálculo de retención en la fuente por salarios (procedimiento 1, UVT por año) con xUnit
 - QA: pruebas de accesibilidad y de componentes del comparador de ofertas con Playwright + axe en móvil
+- Angular: calculadora de liquidación final al renunciar o ser despedido que consuma las APIs de prestaciones e indemnización
+- QA: pruebas de carga con k6 sobre la API de indemnización con umbrales de latencia en CI
 
 ## Reglas de rotación
 
