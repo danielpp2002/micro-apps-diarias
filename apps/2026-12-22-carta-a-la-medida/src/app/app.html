@@ -1,0 +1,192 @@
+<header>
+  <div>
+    <h1>Carta a la medida</h1>
+    <p>
+      Pega una vacante, mira cuánto cumples y llévate una carta que solo dice lo que tu perfil
+      respalda.
+    </p>
+  </div>
+  <button type="button" class="secundario" (click)="cargarEjemplo()">Cargar ejemplo</button>
+</header>
+
+<main [formGroup]="formulario">
+  <div class="columna">
+    <section aria-labelledby="t-vacante">
+      <h2 id="t-vacante">1. La vacante</h2>
+      <label>
+        Texto de la vacante
+        <textarea
+          formControlName="vacante"
+          rows="9"
+          placeholder="Pega aquí la oferta completa"
+        ></textarea>
+      </label>
+      <div class="campos" formGroupName="destino">
+        <label>Cargo <input formControlName="cargo" /></label>
+        <label>Empresa <input formControlName="empresa" /></label>
+        <label>Persona de contacto (opcional) <input formControlName="contacto" /></label>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-perfil" formGroupName="perfil">
+      <h2 id="t-perfil">2. Tu perfil</h2>
+      <p class="nota">Se guarda solo en este navegador.</p>
+      <div class="campos">
+        <label>
+          Nombre
+          <input
+            formControlName="nombre"
+            autocomplete="name"
+            [attr.aria-invalid]="invalido('nombre')"
+          />
+          @if (invalido('nombre')) {
+            <span class="error">Escribe tu nombre para firmar la carta.</span>
+          }
+        </label>
+        <label
+          >Tu perfil es... <input formControlName="titulo" placeholder="desarrollo web junior"
+        /></label>
+        <label>
+          Años de experiencia
+          <input
+            type="number"
+            min="0"
+            max="60"
+            step="0.5"
+            formControlName="anios"
+            [attr.aria-invalid]="invalido('anios')"
+          />
+          @if (invalido('anios')) {
+            <span class="error">Usa un número entre 0 y 60.</span>
+          }
+        </label>
+        <label>
+          Correo
+          <input
+            type="email"
+            formControlName="correo"
+            autocomplete="email"
+            [attr.aria-invalid]="invalido('correo')"
+          />
+          @if (invalido('correo')) {
+            <span class="error">Revisa el correo.</span>
+          }
+        </label>
+        <label>Teléfono <input type="tel" formControlName="telefono" autocomplete="tel" /></label>
+        <label>
+          Portafolio o LinkedIn
+          <input type="url" formControlName="enlace" [attr.aria-invalid]="invalido('enlace')" />
+          @if (invalido('enlace')) {
+            <span class="error">Debe empezar por http:// o https://.</span>
+          }
+        </label>
+      </div>
+      <label>
+        Habilidades
+        <textarea
+          formControlName="habilidades"
+          rows="2"
+          placeholder="Java, Spring Boot, SQL Server, Git"
+        ></textarea>
+      </label>
+      <label>
+        Logros o proyectos, uno por línea
+        <textarea
+          formControlName="logros"
+          rows="5"
+          placeholder="Desarrollé una API REST en .NET para..."
+        ></textarea>
+      </label>
+      <p class="nota" data-testid="reconocidas">
+        @if (habilidadesPropias().length) {
+          Reconocidas:
+          @for (h of habilidadesPropias(); track h.id) {
+            {{ h.nombre }}{{ $last ? '.' : ', ' }}
+          }
+        } @else {
+          Aún no se reconoce ninguna habilidad en tu perfil.
+        }
+      </p>
+    </section>
+  </div>
+
+  <div class="columna">
+    <section aria-labelledby="t-analisis">
+      <h2 id="t-analisis">3. Cuánto cumples</h2>
+      @if (comparacion().porcentaje === null) {
+        <p class="nota">Pega una vacante para ver qué tecnologías pide.</p>
+      } @else {
+        <p class="puntaje">
+          <strong data-testid="porcentaje">{{ comparacion().porcentaje }} %</strong>
+          <span>de lo que pide (lo obligatorio vale el doble que lo deseable)</span>
+        </p>
+        <h3>Cumples</h3>
+        <ul class="chips cumple" aria-label="Requisitos que cumples">
+          @for (r of comparacion().cumple; track r.habilidad.id) {
+            <li>
+              {{ r.habilidad.nombre }}
+              @if (!r.obligatorio) {
+                <small> deseable</small>
+              }
+            </li>
+          } @empty {
+            <li class="vacio">Ninguno todavía</li>
+          }
+        </ul>
+        <h3>Te falta</h3>
+        <ul class="chips falta" aria-label="Requisitos que te faltan">
+          @for (r of comparacion().falta; track r.habilidad.id) {
+            <li>
+              {{ r.habilidad.nombre }}
+              @if (!r.obligatorio) {
+                <small> deseable</small>
+              }
+            </li>
+          } @empty {
+            <li class="vacio">Nada de lo reconocido</li>
+          }
+        </ul>
+      }
+      @if (vacante().aniosPedidos; as anios) {
+        <p class="nota" data-testid="experiencia">
+          Pide {{ textoAnios(anios) }} de experiencia.
+          @if (comparacion().faltaExperiencia) {
+            <strong>Tienes menos de lo pedido.</strong>
+          }
+        </p>
+      }
+    </section>
+
+    <section aria-labelledby="t-carta">
+      <h2 id="t-carta">4. Tu carta</h2>
+      <fieldset>
+        <legend>Tono</legend>
+        @for (t of tonos; track t.id) {
+          <label class="opcion"
+            ><input type="radio" formControlName="tono" [value]="t.id" /> {{ t.nombre }}</label
+          >
+        }
+      </fieldset>
+      <label class="opcion">
+        <input type="checkbox" formControlName="mencionarFaltantes" />
+        Reconocer los requisitos obligatorios que me faltan
+      </label>
+      <label>
+        Texto de la carta
+        <textarea class="carta" rows="20" [value]="carta()" (input)="editar($event)"></textarea>
+      </label>
+      <p class="nota">{{ palabras() }} palabras.</p>
+      @if (edicion() !== null) {
+        <p class="aviso">
+          Editaste la carta a mano, así que ya no cambia con el formulario.
+          <button type="button" class="enlace" (click)="restaurar()">Volver a la generada</button>
+        </p>
+      }
+      <div class="acciones">
+        <button type="button" (click)="copiar()">Copiar carta</button>
+        <a class="boton secundario" [href]="correoListo()">Abrir en mi correo</a>
+      </div>
+      <p role="status">{{ mensaje() }}</p>
+    </section>
+  </div>
+</main>
