@@ -17,6 +17,7 @@ Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README co
 | 7 | [Comparador de ofertas de empleo](apps/2026-12-20-comparador-ofertas) | React 19 · TypeScript · Vite · Vitest | Compara hasta 4 ofertas (laboral, integral o prestación de servicios) por lo que de verdad dejan al año, con aportes, prestaciones y transporte |
 | 8 | [Indemnización por despido API](apps/2026-12-21-indemnizacion-despido-api) | .NET 8 · Minimal API · xUnit | Indemnización por despido sin justa causa para contratos indefinido, fijo y obra o labor, con la regla de 10 SMMLV y el detalle de cada día |
 | 9 | [Carta a la medida](apps/2026-12-22-carta-a-la-medida) | Angular 22 · Signals · Formularios reactivos · Vitest | Compara una vacante con tu perfil, muestra qué cumples y qué falta, y redacta una carta que solo afirma lo que puedes respaldar |
+| 10 | [Pruebas de API: pico y placa](apps/2026-12-23-pruebas-api-pico-placa) | QA · RestAssured · JUnit 5 · JSON Schema | 78 pruebas de caja negra sobre la API de pico y placa: contrato, casos en CSV, coherencia entre endpoints, errores y tres defectos documentados |
 
 ## Retroalimentación
 

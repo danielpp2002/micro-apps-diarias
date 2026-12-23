@@ -1,0 +1,19 @@
+caso,ciudad,placa,fechaHora,restriccionHoy,puedeCircular,proximaRestriccion
+Bogotá: un minuto antes de la franja,bogota,ABC126,2026-12-22T05:59:59,true,true,2026-12-24
+Bogotá: la franja incluye su inicio,bogota,ABC126,2026-12-22T06:00:00,true,false,2026-12-24
+Bogotá: último segundo de la franja,bogota,ABC126,2026-12-22T20:59:59,true,false,2026-12-24
+Bogotá: la franja no incluye su fin,bogota,ABC126,2026-12-22T21:00:00,true,true,2026-12-24
+Bogotá: dígito 0 va con los días pares,bogota,ABC120,2026-12-22T12:00:00,true,false,2026-12-24
+Bogotá: dígito 5 va con los días impares,bogota,ABC125,2026-12-23T12:00:00,true,false,2026-12-29
+Bogotá: dígito impar en día par,bogota,ABC121,2026-12-22T12:00:00,false,true,2026-12-23
+Bogotá: Navidad es festivo,bogota,ABC125,2026-12-25T12:00:00,false,true,2026-12-29
+Bogotá: sábado libre,bogota,ABC126,2026-12-26T12:00:00,false,true,2026-12-28
+Bogotá: la próxima cruza el fin de año,bogota,ABC121,2026-12-31T12:00:00,true,false,2027-01-05
+Bogotá: 29 de febrero,bogota,ABC121,2028-02-29T12:00:00,true,false,2028-03-01
+Bogotá: motos sin regla,bogota,ABC16D,2026-12-22T12:00:00,false,true,
+Villa: franja de la mañana,villa-ejemplo,ABC101,2026-12-21T07:00:00,true,false,2026-12-28
+Villa: libre entre las dos franjas,villa-ejemplo,ABC101,2026-12-21T12:00:00,true,true,2026-12-28
+Villa: franja de la tarde,villa-ejemplo,ABC101,2026-12-21T17:30:00,true,false,2026-12-28
+Villa: carro libre el sábado,villa-ejemplo,ABC101,2026-12-26T07:00:00,false,true,2026-12-28
+Villa: moto por primer dígito el sábado,villa-ejemplo,XYZ19K,2026-12-26T10:00:00,true,false,2026-12-28
+Villa: la moto no usa su último dígito,villa-ejemplo,XYZ19K,2026-12-18T10:00:00,false,true,2026-12-19

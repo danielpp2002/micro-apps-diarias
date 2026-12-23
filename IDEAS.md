@@ -15,6 +15,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 7 | 2026-12-20 | `2026-12-20-comparador-ofertas` | React 19, TypeScript, Vite, Vitest + Testing Library | Comparador de hasta 4 ofertas de empleo (laboral, integral, prestación de servicios) por ingreso anual real con aportes, prestaciones y costo de transporte |
 | 8 | 2026-12-21 | `2026-12-21-indemnizacion-despido-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Indemnización por despido sin justa causa (art. 64 CST) para contratos indefinido, fijo y obra o labor, con tope de 10 SMMLV y aviso de régimen de transición |
 | 9 | 2026-12-22 | `2026-12-22-carta-a-la-medida` | Angular 22 (signals, zoneless, formularios reactivos), Vitest | Compara el texto de una vacante con tu perfil (obligatorio o deseable, años, correo) y redacta una carta de presentación editable que solo afirma lo que el perfil respalda |
+| 10 | 2026-12-23 | `2026-12-23-pruebas-api-pico-placa` | QA: RestAssured 6, JUnit 5, JSON Schema (Java 17) | Pruebas de caja negra de la API de pico y placa: contrato, casos en CSV, coherencia entre endpoints, errores RFC 7807 y registro de defectos encontrados |
 
 ## En cola (sugerencias, se pueden cambiar)
 
@@ -26,7 +27,6 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - QA: pruebas de contrato de API con Postman/Newman sobre una API propia
 - Angular + .NET: mini encuesta en tiempo real con SignalR
 
-- QA: pruebas de API con RestAssured + JUnit sobre una de las APIs del repo
 - QA: pruebas de regresión visual con Playwright (toHaveScreenshot) del simulador de crédito en escritorio y móvil
 - Java: API de inventario de equipos de una oficina con préstamos, devoluciones y alertas de mantenimiento (Spring Data JPA + Testcontainers)
 - React: calendario de días hábiles de Colombia (festivos, conteo de días hábiles entre fechas para términos legales y entregas)
@@ -37,6 +37,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - QA: pruebas de carga con k6 sobre la API de indemnización con umbrales de latencia en CI
 - QA: suite Playwright de Carta a la medida con vacantes de ejemplo como datos de prueba (data-driven), portapapeles y enlace de correo
 - Angular: bitácora de preparación para entrevistas técnicas con preguntas por tecnología y repaso espaciado
+- Java: API de recordatorios de vencimientos del vehículo (SOAT, técnico-mecánica, licencia) con avisos escalonados y tareas programadas (Spring Boot + JUnit)
+- QA: pruebas de mutación con PIT sobre las APIs de Java del repo, con umbral mínimo en CI y reporte de mutantes sobrevivientes
 
 ## Reglas de rotación
 
