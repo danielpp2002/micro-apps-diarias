@@ -16,6 +16,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 8 | 2026-12-21 | `2026-12-21-indemnizacion-despido-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Indemnización por despido sin justa causa (art. 64 CST) para contratos indefinido, fijo y obra o labor, con tope de 10 SMMLV y aviso de régimen de transición |
 | 9 | 2026-12-22 | `2026-12-22-carta-a-la-medida` | Angular 22 (signals, zoneless, formularios reactivos), Vitest | Compara el texto de una vacante con tu perfil (obligatorio o deseable, años, correo) y redacta una carta de presentación editable que solo afirma lo que el perfil respalda |
 | 10 | 2026-12-23 | `2026-12-23-pruebas-api-pico-placa` | QA: RestAssured 6, JUnit 5, JSON Schema (Java 17) | Pruebas de caja negra de la API de pico y placa: contrato, casos en CSV, coherencia entre endpoints, errores RFC 7807 y registro de defectos encontrados |
+| 11 | 2026-12-24 | `2026-12-24-turnos-soporte-api` | Java 17, Spring Boot 4, JUnit 5, MockMvc | Planificador de guardias de soporte por puntos: cobertura con programación dinámica, equilibrio con búsqueda local, saldo entre planes, festivos y exportación iCalendar |
 
 ## En cola (sugerencias, se pueden cambiar)
 
@@ -30,7 +31,6 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - QA: pruebas de regresión visual con Playwright (toHaveScreenshot) del simulador de crédito en escritorio y móvil
 - Java: API de inventario de equipos de una oficina con préstamos, devoluciones y alertas de mantenimiento (Spring Data JPA + Testcontainers)
 - React: calendario de días hábiles de Colombia (festivos, conteo de días hábiles entre fechas para términos legales y entregas)
-- Java: planificador de turnos de soporte con rotación justa, festivos y exportación a iCal (Spring Boot + JUnit)
 - .NET: API de cálculo de retención en la fuente por salarios (procedimiento 1, UVT por año) con xUnit
 - QA: pruebas de accesibilidad y de componentes del comparador de ofertas con Playwright + axe en móvil
 - Angular: calculadora de liquidación final al renunciar o ser despedido que consuma las APIs de prestaciones e indemnización
@@ -39,6 +39,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - Angular: bitácora de preparación para entrevistas técnicas con preguntas por tecnología y repaso espaciado
 - Java: API de recordatorios de vencimientos del vehículo (SOAT, técnico-mecánica, licencia) con avisos escalonados y tareas programadas (Spring Boot + JUnit)
 - QA: pruebas de mutación con PIT sobre las APIs de Java del repo, con umbral mínimo en CI y reporte de mutantes sobrevivientes
+- React: tablero de guardias que consuma la API de turnos de soporte, con cambios de turno entre compañeros y aviso si rompen el descanso
+- Java: simulador de reintentos con espera exponencial y circuit breaker contra un servicio inestable, con métricas (Spring Boot + JUnit)
 
 ## Reglas de rotación
 

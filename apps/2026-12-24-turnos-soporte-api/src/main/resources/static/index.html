@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turnos de soporte</title>
+<style>
+  :root { color-scheme: light dark; --borde: #8886; --acento: #0b7285; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { margin: 0; }
+  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  label { display: grid; gap: .25rem; font-weight: 600; font-size: .9rem; }
+  .ancho { grid-column: 1 / -1; }
+  small { font-weight: 400; }
+  input, textarea, button, select { font: inherit; padding: .5rem; border: 1px solid var(--borde); border-radius: 6px; box-sizing: border-box; width: 100%; }
+  button { background: var(--acento); color: #fff; border: 0; font-weight: 600; cursor: pointer; width: auto; padding: .6rem 1.2rem; }
+  .tabla { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--borde); }
+  .acciones { display: flex; gap: .75rem; flex-wrap: wrap; align-items: end; }
+  .especial { background: #0b728522; }
+  .sin-cubrir { background: #e0313133; font-weight: 600; }
+  #error { color: #e03131; font-weight: 600; white-space: pre-line; }
+</style>
+</head>
+<body>
+<h1>Turnos de soporte</h1>
+<p>Reparte las guardias de tu equipo por puntos: los fines de semana y festivos de Colombia pesan más.</p>
+
+<form id="formulario">
+  <label>Equipo <input name="equipo" value="Mesa de ayuda" required maxlength="60"></label>
+  <label>Desde <input name="inicio" type="date" required></label>
+  <label>Hasta <input name="fin" type="date" required></label>
+  <label>Cambio de turno <input name="horaCambio" type="time" value="08:00" required></label>
+  <label>Días de descanso <input name="descansoDias" type="number" min="0" max="3" value="1" required></label>
+  <label class="ancho">Personas
+    <small>Una por línea. Ausencias opcionales: <code>Ana; 2026-12-24 a 2026-12-31 vacaciones</code></small>
+    <textarea name="personas" rows="5" required></textarea>
+  </label>
+  <div class="ancho"><button>Planificar</button></div>
+</form>
+<p id="error" role="alert"></p>
+
+<section id="resultado" hidden>
+  <h2>Reparto</h2>
+  <div class="tabla"><table>
+    <thead><tr><th>Persona</th><th>Guardias</th><th>Hábiles</th><th>Sábados</th><th>Dom. y festivos</th><th>Puntos</th><th>Cuota</th><th>Saldo</th></tr></thead>
+    <tbody id="resumen"></tbody>
+  </table></div>
+  <h2>Calendario</h2>
+  <div class="acciones">
+    <label>Exportar <select id="quien"></select></label>
+    <button type="button" id="descargar">Descargar .ics</button>
+  </div>
+  <div class="tabla"><table>
+    <thead><tr><th>Fecha</th><th>Día</th><th>Puntos</th><th>Guardia</th></tr></thead>
+    <tbody id="calendario"></tbody>
+  </table></div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const formulario = $('formulario');
+const iso = fecha => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(fecha);
+const enDias = dias => iso(new Date(Date.now() + dias * 864e5));
+let ultimaSolicitud;
+
+formulario.inicio.value = enDias(1);
+formulario.fin.value = enDias(28);
+formulario.personas.value = `Ana; ${enDias(3)} a ${enDias(9)} vacaciones\nLuis\nMarta\nJorge`;
+
+function leerPersona(linea) {
+  const [nombre, ...ausencias] = linea.split(';').map(t => t.trim());
+  return {
+    nombre,
+    ausencias: ausencias.filter(Boolean).map(texto => {
+      const partes = texto.match(/^(\d{4}-\d{2}-\d{2})(?:\s+a\s+(\d{4}-\d{2}-\d{2}))?\s*(.*)$/);
+      if (!partes) throw new Error(`No entiendo la ausencia "${texto}" de ${nombre}`);
+      return { desde: partes[1], hasta: partes[2] ?? partes[1], motivo: partes[3] };
+    }),
+  };
+}
+
+function leerSolicitud() {
+  const f = formulario;
+  return {
+    equipo: f.equipo.value, inicio: f.inicio.value, fin: f.fin.value, horaCambio: f.horaCambio.value,
+    descansoDias: Number(f.descansoDias.value),
+    personas: f.personas.value.split('\n').filter(l => l.trim()).map(leerPersona),
+  };
+}
+
+async function enviar(ruta, solicitud) {
+  const respuesta = await fetch(ruta, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(solicitud),
+  });
+  if (!respuesta.ok) {
+    const problema = await respuesta.json();
+    throw new Error([problema.detail, ...(problema.errores ?? [])].join('\n'));
+  }
+  return respuesta;
+}
+
+function fila(valores, clase) {
+  const tr = document.createElement('tr');
+  if (clase) tr.className = clase;
+  for (const valor of valores) tr.insertCell().textContent = valor;
+  return tr;
+}
+
+function mostrar(plan) {
+  $('resumen').replaceChildren(...plan.resumen.map(r => fila(
+    [r.persona, r.guardias, r.habiles, r.sabados, r.domingosFestivos, r.puntos, r.cuota, r.saldoFinal])));
+  $('calendario').replaceChildren(...plan.guardias.map(g => fila(
+    [g.fecha, g.festivo ? `${g.diaSemana} (${g.festivo})` : g.diaSemana, g.puntos,
+      g.persona ?? `Sin cubrir. ${g.motivoSinCubrir}`],
+    g.persona === null ? 'sin-cubrir' : g.tipo !== 'HABIL' ? 'especial' : '')));
+  $('quien').replaceChildren(new Option('Todo el equipo', ''),
+    ...plan.resumen.map(r => new Option(r.persona, r.persona)));
+  $('resultado').hidden = false;
+}
+
+async function intentar(accion) {
+  $('error').textContent = '';
+  try { await accion(); } catch (e) { $('error').textContent = e.message; }
+}
+
+formulario.addEventListener('submit', evento => {
+  evento.preventDefault();
+  intentar(async () => {
+    const solicitud = leerSolicitud();
+    mostrar(await (await enviar('/api/planes', solicitud)).json());
+    ultimaSolicitud = solicitud;
+  });
+});
+
+$('descargar').addEventListener('click', () => intentar(async () => {
+  const persona = $('quien').value;
+  const ruta = '/api/planes/ical' + (persona ? `?persona=${encodeURIComponent(persona)}` : '');
+  const enlace = document.createElement('a');
+  enlace.href = URL.createObjectURL(await (await enviar(ruta, ultimaSolicitud)).blob());
+  enlace.download = 'guardias.ics';
+  enlace.click();
+  setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+}));
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "equipo": "Mesa de ayuda",
+  "inicio": "2026-12-24",
+  "fin": "2027-01-06",
+  "horaCambio": "08:00",
+  "descansoDias": 1,
+  "puntos": { "habil": 1, "sabado": 2, "domingoFestivo": 3 },
+  "personas": [
+    {
+      "nombre": "Ana",
+      "ausencias": [{ "desde": "2026-12-24", "hasta": "2026-12-31", "motivo": "vacaciones" }]
+    },
+    { "nombre": "Luis", "saldoPrevio": 1.5, "ultimaGuardia": "2026-12-23" },
+    { "nombre": "Marta" }
+  ]
+}
