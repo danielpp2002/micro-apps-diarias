@@ -19,6 +19,7 @@ Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README co
 | 9 | [Carta a la medida](apps/2026-12-22-carta-a-la-medida) | Angular 22 · Signals · Formularios reactivos · Vitest | Compara una vacante con tu perfil, muestra qué cumples y qué falta, y redacta una carta que solo afirma lo que puedes respaldar |
 | 10 | [Pruebas de API: pico y placa](apps/2026-12-23-pruebas-api-pico-placa) | QA · RestAssured · JUnit 5 · JSON Schema | 78 pruebas de caja negra sobre la API de pico y placa: contrato, casos en CSV, coherencia entre endpoints, errores y tres defectos documentados |
 | 11 | [Turnos de soporte API](apps/2026-12-24-turnos-soporte-api) | Java 17 · Spring Boot · JUnit 5 · iCalendar | Reparte guardias de soporte por puntos, con festivos de Colombia, vacaciones, descanso y saldo entre planes, y las exporta a .ics |
+| 12 | [Reunión justa](apps/2026-12-25-reunion-justa) | React 19 · TypeScript · Vite · Vitest | Encuentra la hora que menos molesta a un equipo en varios países, rota la carga por semanas, avisa cambios de hora y exporta a .ics |
 
 ## Retroalimentación
 

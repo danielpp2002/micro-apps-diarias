@@ -17,6 +17,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 9 | 2026-12-22 | `2026-12-22-carta-a-la-medida` | Angular 22 (signals, zoneless, formularios reactivos), Vitest | Compara el texto de una vacante con tu perfil (obligatorio o deseable, años, correo) y redacta una carta de presentación editable que solo afirma lo que el perfil respalda |
 | 10 | 2026-12-23 | `2026-12-23-pruebas-api-pico-placa` | QA: RestAssured 6, JUnit 5, JSON Schema (Java 17) | Pruebas de caja negra de la API de pico y placa: contrato, casos en CSV, coherencia entre endpoints, errores RFC 7807 y registro de defectos encontrados |
 | 11 | 2026-12-24 | `2026-12-24-turnos-soporte-api` | Java 17, Spring Boot 4, JUnit 5, MockMvc | Planificador de guardias de soporte por puntos: cobertura con programación dinámica, equilibrio con búsqueda local, saldo entre planes, festivos y exportación iCalendar |
+| 12 | 2026-12-25 | `2026-12-25-reunion-justa` | React 19, TypeScript, Vite, Vitest + Testing Library | Horarios para equipos remotos por puntos de molestia, con serie semanal rotativa, aviso de cambios de hora y exportación iCalendar |
 
 ## En cola (sugerencias, se pueden cambiar)
 
@@ -24,7 +25,6 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - QA: suite Playwright que prueba una app pública de demostración con reporte HTML
 - Node + Express: API de propinas y división de cuentas entre amigos (Jest + Supertest)
 - .NET: lector de extractos bancarios CSV que categoriza gastos (xUnit)
-- React: conversor de tiempo de zonas horarias para reuniones remotas
 - QA: pruebas de contrato de API con Postman/Newman sobre una API propia
 - Angular + .NET: mini encuesta en tiempo real con SignalR
 
@@ -41,6 +41,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - QA: pruebas de mutación con PIT sobre las APIs de Java del repo, con umbral mínimo en CI y reporte de mutantes sobrevivientes
 - React: tablero de guardias que consuma la API de turnos de soporte, con cambios de turno entre compañeros y aviso si rompen el descanso
 - Java: simulador de reintentos con espera exponencial y circuit breaker contra un servicio inestable, con métricas (Spring Boot + JUnit)
+- QA: suite Playwright de Reunión justa con zona horaria del navegador emulada (timezoneId), descarga del .ics y verificación de días con cambio de hora
+- .NET: API que revisa archivos .ics y detecta cruces, reuniones fuera de jornada y horas semanales en reuniones (xUnit)
 
 ## Reglas de rotación
 
