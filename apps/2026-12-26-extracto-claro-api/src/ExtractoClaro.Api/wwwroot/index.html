@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Extracto claro</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1f2933; line-height: 1.45; }
+    h1 { margin-bottom: .25rem; }
+    h2 { font-size: 1.15rem; margin: 2rem 0 .25rem; }
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; margin-top: 1.5rem; }
+    label { display: flex; flex-direction: column; font-size: .9rem; gap: .25rem; }
+    .ancho { grid-column: 1 / -1; }
+    input, textarea, button { font: inherit; padding: .45rem; box-sizing: border-box; max-width: 100%; }
+    button { padding: .6rem 1rem; border-radius: 6px; border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; cursor: pointer; }
+    button.secundario { background: #fff; color: #1d4ed8; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #93b4fd; outline-offset: 1px; }
+    .botones { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .tabla { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .45rem .75rem .45rem 0; border-bottom: 1px solid #e4e7eb; vertical-align: top; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .error { color: #b91c1c; font-weight: 600; }
+    .nota { font-size: .9rem; color: #52606d; margin: .25rem 0; }
+    @media (max-width: 560px) { form { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Extracto claro</h1>
+  <p>Sube el CSV de tu banco y mira en qué se va la plata: categorías, cobros que se repiten, posibles duplicados y costos del banco.</p>
+  <p class="nota">El archivo se procesa en memoria y no se guarda. El ejemplo usa datos ficticios.</p>
+
+  <form id="formulario">
+    <label class="ancho">Extracto en CSV (máximo 2 MB)
+      <input type="file" id="archivo" accept=".csv,.txt,text/csv">
+    </label>
+    <label>Tus reglas, una por línea (texto=Categoría)
+      <textarea id="reglas" rows="3" placeholder="tienda don pepe=Mercado"></textarea>
+    </label>
+    <label>Gasto pequeño: hasta (COP)
+      <input type="number" id="umbral" min="1" value="20000">
+    </label>
+    <div class="botones ancho">
+      <button type="submit">Analizar</button>
+      <button type="button" class="secundario" id="ejemplo">Probar con un ejemplo</button>
+      <button type="button" class="secundario" id="descargar" hidden>Descargar categorizado</button>
+    </div>
+  </form>
+  <div id="estado" role="status"></div>
+  <div id="resultado"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const pesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+    const dinero = v => pesos.format(v);
+    let ultimo = null;
+
+    // Todo se inserta con textContent: la descripción de un movimiento la escribe un tercero.
+    const crear = (etiqueta, texto, clase) => {
+      const e = document.createElement(etiqueta);
+      if (texto !== undefined) e.textContent = texto;
+      if (clase) e.className = clase;
+      return e;
+    };
+
+    function tabla(titulo, encabezados, filas, vacio, nota) {
+      $('resultado').append(crear('h2', titulo));
+      if (nota) $('resultado').append(crear('p', nota, 'nota'));
+      if (!filas.length) return $('resultado').append(crear('p', vacio));
+      const t = crear('table'), cabeza = crear('tr');
+      const clase = i => encabezados[i].startsWith('#') ? 'num' : '';
+      encabezados.forEach((h, i) => {
+        const th = crear('th', h.replace('#', ''), clase(i));
+        th.scope = 'col';
+        cabeza.append(th);
+      });
+      t.append(crear('thead'), crear('tbody'));
+      t.tHead.append(cabeza);
+      filas.forEach(f => {
+        const tr = crear('tr');
+        f.forEach((c, i) => tr.append(crear('td', c, clase(i))));
+        t.tBodies[0].append(tr);
+      });
+      const caja = crear('div', undefined, 'tabla');
+      caja.append(t);
+      $('resultado').append(caja);
+    }
+
+    function pintar(a) {
+      $('resultado').replaceChildren();
+      tabla(`Del ${a.desde} al ${a.hasta}`, ['Mes', '#Ingresos', '#Gastos', '#Queda'],
+        [...a.meses.map(m => [m.mes, dinero(m.ingresos), dinero(m.gastos), dinero(m.neto)]),
+         ['Total', dinero(a.ingresos), dinero(a.gastos), dinero(a.neto)]]);
+      a.avisos.forEach(t => $('resultado').append(crear('p', t, 'nota')));
+      tabla('En qué se fue', ['Categoría', '#Movimientos', '#Total', '#Parte del gasto'],
+        a.categorias.map(c => [c.categoria, c.movimientos, dinero(c.total), `${c.porcentaje.toLocaleString('es-CO')} %`]),
+        'No hay gastos en este periodo.');
+      tabla('Cobros que se repiten cada mes', ['Comercio', '#Último cobro', '#Cambio desde el primero', '#Al año'],
+        a.cobrosRecurrentes.map(c => [c.comercio, dinero(c.ultimoValor), `${c.variacionPorcentual.toLocaleString('es-CO')} %`, dinero(c.costoAnualEstimado)]),
+        'No se encontraron. Hacen falta al menos tres meses de movimientos.');
+      tabla('Posibles cobros duplicados', ['Comercio', 'Fechas', '#Valor de cada uno'],
+        a.posiblesDuplicados.map(d => [d.descripcion, d.fechas.join(', '), dinero(d.valor)]),
+        'No se encontraron.', 'Mismo comercio y mismo valor el mismo día o el siguiente. Puede ser una compra repetida de verdad: compáralo con tus recibos.');
+      tabla('Costos del banco', ['Concepto', '#Total'],
+        [['4x1000', dinero(a.costosBancarios.cuatroPorMil)], ['Comisiones y otros', dinero(a.costosBancarios.comisionesYOtros)]]);
+      tabla(`Gastos de hasta ${dinero(a.gastosHormiga.umbral)}`, ['Comercio', '#Compras', '#Total'],
+        a.gastosHormiga.comercios.map(c => [c.comercio, c.compras, dinero(c.total)]),
+        'No hay gastos de ese tamaño.', `${a.gastosHormiga.compras} compras suman ${dinero(a.gastosHormiga.total)}. Se muestran los cinco comercios con mayor total.`);
+      tabla('Movimientos', ['Fecha', 'Descripción', 'Categoría', '#Valor'],
+        a.movimientos.map(m => [m.fecha, m.descripcion, m.categoria, dinero(m.valor)]));
+      if (a.filasIgnoradas.length)
+        tabla('Filas que no se leyeron', ['Línea', 'Motivo'], a.filasIgnoradas.map(f => [f.linea, f.motivo]));
+    }
+
+    function cuerpo(archivo) {
+      const datos = new FormData();
+      datos.append('archivo', archivo, archivo.name || 'extracto.csv');
+      $('reglas').value.split('\n').filter(r => r.trim()).forEach(r => datos.append('regla', r));
+      if ($('umbral').value) datos.append('umbralHormiga', $('umbral').value);
+      return datos;
+    }
+
+    async function enviar(ruta, archivo) {
+      const r = await fetch(ruta, { method: 'POST', body: cuerpo(archivo) });
+      if (r.ok) return r;
+      const problema = await r.json().catch(() => ({}));
+      throw new Error(Object.values(problema.errors ?? {}).flat().join(' ') || 'No se pudo procesar el extracto. Revisa el archivo e intenta de nuevo.');
+    }
+
+    async function analizar(archivo) {
+      $('estado').replaceChildren(crear('p', 'Analizando…'));
+      try {
+        pintar(await (await enviar('/api/extractos/analisis', archivo)).json());
+        ultimo = archivo;
+        $('estado').replaceChildren();
+      } catch (e) {
+        ultimo = null;
+        $('resultado').replaceChildren();
+        $('estado').replaceChildren(crear('p', e.message, 'error'));
+      }
+      $('descargar').hidden = !ultimo;
+    }
+
+    $('formulario').addEventListener('submit', e => {
+      e.preventDefault();
+      const archivo = $('archivo').files[0];
+      if (archivo) analizar(archivo);
+      else $('estado').replaceChildren(crear('p', 'Elige primero el archivo CSV.', 'error'));
+    });
+
+    $('ejemplo').addEventListener('click', async () => {
+      const r = await fetch('/ejemplo.csv');
+      analizar(new File([await r.blob()], 'ejemplo.csv', { type: 'text/csv' }));
+    });
+
+    $('descargar').addEventListener('click', async () => {
+      try {
+        const r = await enviar('/api/extractos/categorizado', ultimo);
+        const enlace = crear('a');
+        enlace.href = URL.createObjectURL(await r.blob());
+        enlace.download = 'extracto-categorizado.csv';
+        enlace.click();
+        URL.revokeObjectURL(enlace.href);
+      } catch (e) {
+        $('estado').replaceChildren(crear('p', e.message, 'error'));
+      }
+    });
+  </script>
+</body>
+</html>

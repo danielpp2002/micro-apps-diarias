@@ -18,13 +18,13 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 10 | 2026-12-23 | `2026-12-23-pruebas-api-pico-placa` | QA: RestAssured 6, JUnit 5, JSON Schema (Java 17) | Pruebas de caja negra de la API de pico y placa: contrato, casos en CSV, coherencia entre endpoints, errores RFC 7807 y registro de defectos encontrados |
 | 11 | 2026-12-24 | `2026-12-24-turnos-soporte-api` | Java 17, Spring Boot 4, JUnit 5, MockMvc | Planificador de guardias de soporte por puntos: cobertura con programación dinámica, equilibrio con búsqueda local, saldo entre planes, festivos y exportación iCalendar |
 | 12 | 2026-12-25 | `2026-12-25-reunion-justa` | React 19, TypeScript, Vite, Vitest + Testing Library | Horarios para equipos remotos por puntos de molestia, con serie semanal rotativa, aviso de cambios de hora y exportación iCalendar |
+| 13 | 2026-12-26 | `2026-12-26-extracto-claro-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Análisis de extractos bancarios CSV con detección de formato: categorías con reglas propias, cobros recurrentes, posibles duplicados, 4x1000 y exportación segura para Excel |
 
 ## En cola (sugerencias, se pueden cambiar)
 
 - .NET 8 Minimal API: acortador de URLs con estadísticas de clics (xUnit)
 - QA: suite Playwright que prueba una app pública de demostración con reporte HTML
 - Node + Express: API de propinas y división de cuentas entre amigos (Jest + Supertest)
-- .NET: lector de extractos bancarios CSV que categoriza gastos (xUnit)
 - QA: pruebas de contrato de API con Postman/Newman sobre una API propia
 - Angular + .NET: mini encuesta en tiempo real con SignalR
 
@@ -43,6 +43,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - Java: simulador de reintentos con espera exponencial y circuit breaker contra un servicio inestable, con métricas (Spring Boot + JUnit)
 - QA: suite Playwright de Reunión justa con zona horaria del navegador emulada (timezoneId), descarga del .ics y verificación de días con cambio de hora
 - .NET: API que revisa archivos .ics y detecta cruces, reuniones fuera de jornada y horas semanales en reuniones (xUnit)
+- Angular: presupuesto por sobres que importe el CSV categorizado de Extracto claro y avise cuando una categoría se acerque a su tope
+- QA: pruebas basadas en propiedades (FsCheck) del lector de extractos, con CSV y montos generados al azar
 
 ## Reglas de rotación
 

@@ -20,6 +20,7 @@ Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README co
 | 10 | [Pruebas de API: pico y placa](apps/2026-12-23-pruebas-api-pico-placa) | QA · RestAssured · JUnit 5 · JSON Schema | 78 pruebas de caja negra sobre la API de pico y placa: contrato, casos en CSV, coherencia entre endpoints, errores y tres defectos documentados |
 | 11 | [Turnos de soporte API](apps/2026-12-24-turnos-soporte-api) | Java 17 · Spring Boot · JUnit 5 · iCalendar | Reparte guardias de soporte por puntos, con festivos de Colombia, vacaciones, descanso y saldo entre planes, y las exporta a .ics |
 | 12 | [Reunión justa](apps/2026-12-25-reunion-justa) | React 19 · TypeScript · Vite · Vitest | Encuentra la hora que menos molesta a un equipo en varios países, rota la carga por semanas, avisa cambios de hora y exporta a .ics |
+| 13 | [Extracto claro API](apps/2026-12-26-extracto-claro-api) | .NET 8 · Minimal API · xUnit | Lee el extracto CSV de cualquier formato común y muestra gasto por categoría, cobros que se repiten, posibles duplicados y costos del banco, sin guardar nada |
 
 ## Retroalimentación
 
