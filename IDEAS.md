@@ -20,6 +20,12 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 12 | 2026-12-25 | `2026-12-25-reunion-justa` | React 19, TypeScript, Vite, Vitest + Testing Library | Horarios para equipos remotos por puntos de molestia, con serie semanal rotativa, aviso de cambios de hora y exportación iCalendar |
 | 13 | 2026-12-26 | `2026-12-26-extracto-claro-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Análisis de extractos bancarios CSV con detección de formato: categorías con reglas propias, cobros recurrentes, posibles duplicados, 4x1000 y exportación segura para Excel |
 
+## Extras (no cuentan en la rotación)
+
+| Fecha | Carpeta | Stack | Idea |
+|---|---|---|---|
+| 2026-12-13 | `2026-12-13-parqueadero-cupos-api` | Java 17, Spring Boot, JPA/H2, JUnit 5 | Cupos de parqueadero por placa con prioridad y verificación RUNT (pedida por Daniel, no cuenta en la rotación) |
+
 ## En cola (sugerencias, se pueden cambiar)
 
 - .NET 8 Minimal API: acortador de URLs con estadísticas de clics (xUnit)

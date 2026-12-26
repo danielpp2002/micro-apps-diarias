@@ -22,6 +22,12 @@ Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README co
 | 12 | [Reunión justa](apps/2026-12-25-reunion-justa) | React 19 · TypeScript · Vite · Vitest | Encuentra la hora que menos molesta a un equipo en varios países, rota la carga por semanas, avisa cambios de hora y exporta a .ics |
 | 13 | [Extracto claro API](apps/2026-12-26-extracto-claro-api) | .NET 8 · Minimal API · xUnit | Lee el extracto CSV de cualquier formato común y muestra gasto por categoría, cobros que se repiten, posibles duplicados y costos del banco, sin guardar nada |
 
+## Apps extra (por pedido)
+
+| App | Stack | Descripción |
+|---|---|---|
+| [Cupos de parqueadero por placa](apps/2026-12-13-parqueadero-cupos-api) | Java 17 · Spring Boot · JPA/H2 · JUnit 5 | Registra vehículos verificados en el RUNT y asigna cupos por prioridad con lista de espera |
+
 ## Retroalimentación
 
 ¿Viste un error, tienes una mejora o quieres proponer una app? Abre un issue:
