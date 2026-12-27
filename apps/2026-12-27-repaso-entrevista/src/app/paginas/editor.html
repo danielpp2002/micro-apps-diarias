@@ -1,0 +1,61 @@
+@if (noExiste()) {
+  <h1>Esa pregunta no se puede editar</h1>
+  <p>Solo puedes editar las preguntas que agregaste.</p>
+  <a class="boton" routerLink="/preguntas">Volver a preguntas</a>
+} @else {
+  <h1>{{ id() ? 'Editar pregunta' : 'Nueva pregunta' }}</h1>
+  <form [formGroup]="formulario" (ngSubmit)="guardar()">
+    <label class="campo">
+      Pregunta
+      <input
+        formControlName="pregunta"
+        [attr.aria-invalid]="enviado() && formulario.controls.pregunta.invalid"
+      />
+      @if (enviado() && formulario.controls.pregunta.invalid) {
+        <span class="error">Escribe la pregunta.</span>
+      }
+    </label>
+    <label class="campo">
+      Tema
+      <select formControlName="tema">
+        @for (t of temas; track t.id) {
+          <option [value]="t.id">{{ t.nombre }}</option>
+        }
+      </select>
+    </label>
+    <fieldset formArrayName="puntos">
+      <legend>Puntos clave de una buena respuesta</legend>
+      @for (control of puntos.controls; track control) {
+        <div class="fila">
+          <label class="campo">
+            Punto {{ $index + 1 }}
+            <input [formControlName]="$index" [attr.aria-invalid]="enviado() && control.invalid" />
+            @if (enviado() && control.invalid) {
+              <span class="error">Escribe el punto o quítalo.</span>
+            }
+          </label>
+          @if (puntos.length > 1) {
+            <button
+              type="button"
+              class="enlace"
+              (click)="quitar($index)"
+              [attr.aria-label]="'Quitar punto ' + ($index + 1)"
+            >
+              Quitar
+            </button>
+          }
+        </div>
+      }
+      @if (enviado() && puntos.hasError('repetidos')) {
+        <p class="error">Hay puntos repetidos.</p>
+      }
+      @if (puntos.length < maximo) {
+        <button type="button" class="secundario" (click)="agregar()">Agregar punto</button>
+      }
+    </fieldset>
+    <p class="acciones">
+      <button type="submit">Guardar pregunta</button>
+      <a routerLink="/preguntas">Cancelar</a>
+    </p>
+  </form>
+}

@@ -1,0 +1,42 @@
+<p role="status" class="estado">{{ mensaje() }}</p>
+
+@if (actual(); as tarjeta) {
+  <section class="pregunta">
+    <p class="nota">
+      {{ nombreTema(tarjeta.tema) }} · {{ estudio.plan().cola.length }}
+      {{ estudio.plan().cola.length === 1 ? 'pendiente' : 'pendientes' }}
+    </p>
+    <h1 #titulo tabindex="-1">{{ tarjeta.pregunta }}</h1>
+    @if (!revelada()) {
+      <p>Responde en voz alta, como en la entrevista. Después compara con los puntos clave.</p>
+      <button type="button" (click)="revelar()">Ver puntos clave</button>
+    } @else {
+      <fieldset>
+        <legend>Marca solo lo que alcanzaste a decir</legend>
+        @for (punto of tarjeta.puntos; track $index) {
+          <label class="punto">
+            <input
+              type="checkbox"
+              [checked]="mencionados()[$index]"
+              (change)="marcar($index, $event)"
+            />
+            {{ punto }}
+          </label>
+        }
+      </fieldset>
+      <button type="button" (click)="guardar()">Guardar y seguir</button>
+    }
+  </section>
+} @else {
+  <section class="pregunta">
+    <h1 #titulo tabindex="-1">No hay preguntas pendientes</h1>
+    <p>
+      @if (estudio.activas().length) {
+        Terminaste el repaso de hoy.
+      } @else {
+        No tienes temas activos.
+      }
+    </p>
+    <a class="boton" routerLink="/">Ver mi avance</a>
+  </section>
+}

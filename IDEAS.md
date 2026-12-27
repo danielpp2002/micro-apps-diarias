@@ -19,6 +19,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 11 | 2026-12-24 | `2026-12-24-turnos-soporte-api` | Java 17, Spring Boot 4, JUnit 5, MockMvc | Planificador de guardias de soporte por puntos: cobertura con programación dinámica, equilibrio con búsqueda local, saldo entre planes, festivos y exportación iCalendar |
 | 12 | 2026-12-25 | `2026-12-25-reunion-justa` | React 19, TypeScript, Vite, Vitest + Testing Library | Horarios para equipos remotos por puntos de molestia, con serie semanal rotativa, aviso de cambios de hora y exportación iCalendar |
 | 13 | 2026-12-26 | `2026-12-26-extracto-claro-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Análisis de extractos bancarios CSV con detección de formato: categorías con reglas propias, cobros recurrentes, posibles duplicados, 4x1000 y exportación segura para Excel |
+| 14 | 2026-12-27 | `2026-12-27-repaso-entrevista` | Angular 22 (signals, zoneless, Router con carga diferida), Vitest | Repaso espaciado de preguntas de entrevista calificado por puntos clave, con plan diario ajustado a la fecha de la entrevista y lista de lo que se olvida |
 
 ## En cola (sugerencias, se pueden cambiar)
 
@@ -36,7 +37,6 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - Angular: calculadora de liquidación final al renunciar o ser despedido que consuma las APIs de prestaciones e indemnización
 - QA: pruebas de carga con k6 sobre la API de indemnización con umbrales de latencia en CI
 - QA: suite Playwright de Carta a la medida con vacantes de ejemplo como datos de prueba (data-driven), portapapeles y enlace de correo
-- Angular: bitácora de preparación para entrevistas técnicas con preguntas por tecnología y repaso espaciado
 - Java: API de recordatorios de vencimientos del vehículo (SOAT, técnico-mecánica, licencia) con avisos escalonados y tareas programadas (Spring Boot + JUnit)
 - QA: pruebas de mutación con PIT sobre las APIs de Java del repo, con umbral mínimo en CI y reporte de mutantes sobrevivientes
 - React: tablero de guardias que consuma la API de turnos de soporte, con cambios de turno entre compañeros y aviso si rompen el descanso
@@ -45,6 +45,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - .NET: API que revisa archivos .ics y detecta cruces, reuniones fuera de jornada y horas semanales en reuniones (xUnit)
 - Angular: presupuesto por sobres que importe el CSV categorizado de Extracto claro y avise cuando una categoría se acerque a su tope
 - QA: pruebas basadas en propiedades (FsCheck) del lector de extractos, con CSV y montos generados al azar
+- QA: suite Playwright de Repaso para entrevistas con reloj simulado (page.clock) que estudie varios días seguidos y verifique el plan hasta la entrevista
+- Java: API que genera simulacros de entrevista por perfil de vacante, con tiempo por pregunta e historial de puntajes (Spring Boot + JUnit)
 
 ## Reglas de rotación
 

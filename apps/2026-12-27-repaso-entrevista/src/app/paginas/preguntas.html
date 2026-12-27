@@ -1,0 +1,62 @@
+<div class="encabezado">
+  <h1>Preguntas</h1>
+  <a class="boton" routerLink="/preguntas/nueva">Agregar pregunta</a>
+</div>
+
+<div class="filtros">
+  <label class="campo">
+    Buscar
+    <input type="search" [value]="busqueda()" (input)="busqueda.set(valor($event))" />
+  </label>
+  <label class="campo">
+    Tema
+    <select (change)="tema.set(valor($event))">
+      <option value="">Todos</option>
+      @for (t of temas; track t.id) {
+        <option [value]="t.id">{{ t.nombre }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+<p class="nota" role="status">
+  {{ filas().length }} {{ filas().length === 1 ? 'pregunta' : 'preguntas' }}
+</p>
+
+<ul class="lista">
+  @for (f of filas(); track f.tarjeta.id) {
+    <li>
+      <details>
+        <summary>{{ f.tarjeta.pregunta }}</summary>
+        <ul>
+          @for (p of f.tarjeta.puntos; track $index) {
+            <li>{{ p }}</li>
+          }
+        </ul>
+      </details>
+      <p class="nota">
+        {{ nombreTema(f.tarjeta.tema) }} · {{ f.estado }}
+        @if (!estudio.temas().includes(f.tarjeta.tema)) {
+          · tema inactivo
+        }
+      </p>
+      @if (f.propia) {
+        <p class="acciones">
+          <a
+            [routerLink]="['/preguntas', f.tarjeta.id, 'editar']"
+            [attr.aria-label]="'Editar: ' + f.tarjeta.pregunta"
+            >Editar</a
+          >
+          <button
+            type="button"
+            class="enlace"
+            (click)="borrar(f.tarjeta)"
+            [attr.aria-label]="'Borrar: ' + f.tarjeta.pregunta"
+          >
+            Borrar
+          </button>
+        </p>
+      }
+    </li>
+  }
+</ul>

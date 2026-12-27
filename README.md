@@ -21,6 +21,7 @@ Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README co
 | 11 | [Turnos de soporte API](apps/2026-12-24-turnos-soporte-api) | Java 17 · Spring Boot · JUnit 5 · iCalendar | Reparte guardias de soporte por puntos, con festivos de Colombia, vacaciones, descanso y saldo entre planes, y las exporta a .ics |
 | 12 | [Reunión justa](apps/2026-12-25-reunion-justa) | React 19 · TypeScript · Vite · Vitest | Encuentra la hora que menos molesta a un equipo en varios países, rota la carga por semanas, avisa cambios de hora y exporta a .ics |
 | 13 | [Extracto claro API](apps/2026-12-26-extracto-claro-api) | .NET 8 · Minimal API · xUnit | Lee el extracto CSV de cualquier formato común y muestra gasto por categoría, cobros que se repiten, posibles duplicados y costos del banco, sin guardar nada |
+| 14 | [Repaso para entrevistas](apps/2026-12-27-repaso-entrevista) | Angular 22 · Signals · Router · Vitest | Practica preguntas técnicas en voz alta, marca los puntos clave que dijiste y sigue un plan de repaso que se ajusta a la fecha de tu entrevista |
 
 ## Retroalimentación
 

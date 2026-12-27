@@ -1,0 +1,95 @@
+<h1>Hoy</h1>
+
+<section aria-labelledby="t-plan" class="plan">
+  <h2 id="t-plan">Tu plan</h2>
+  <p data-testid="cuenta">{{ cuentaRegresiva() }}</p>
+  @if (plan().cola.length) {
+    <dl class="cifras">
+      <div>
+        <dt>Por repasar</dt>
+        <dd data-testid="repasos">{{ plan().repasos.length }}</dd>
+      </div>
+      <div>
+        <dt>Nuevas</dt>
+        <dd data-testid="nuevas">{{ plan().nuevas.length }}</dd>
+      </div>
+      <div>
+        <dt>Para reintentar</dt>
+        <dd data-testid="reintentos">{{ plan().reintentos.length }}</dd>
+      </div>
+    </dl>
+    <a class="boton" routerLink="/repaso">Empezar repaso</a>
+  } @else if (!estudio.activas().length) {
+    <p>Elige al menos un tema para armar el plan.</p>
+  } @else {
+    <p>Terminaste por hoy. {{ siguiente() }}</p>
+  }
+</section>
+
+<section aria-labelledby="t-entrevista">
+  <h2 id="t-entrevista">Tu entrevista</h2>
+  <label class="campo">
+    Fecha de la entrevista
+    <input
+      type="date"
+      [min]="estudio.hoy()"
+      [value]="estudio.entrevista() ?? ''"
+      (change)="cambiarFecha($event)"
+    />
+  </label>
+  <fieldset>
+    <legend>Temas que pide la vacante</legend>
+    @for (t of temas; track t.id) {
+      <label class="opcion">
+        <input
+          type="checkbox"
+          [checked]="estudio.temas().includes(t.id)"
+          (change)="estudio.alternarTema(t.id)"
+        />
+        {{ t.nombre }}
+      </label>
+    }
+  </fieldset>
+</section>
+
+<section aria-labelledby="t-avance">
+  <h2 id="t-avance">Qué tan preparado está cada tema</h2>
+  <p class="nota">
+    Puntos clave que mencionaste la última vez. Lo que no has visto cuenta como cero.
+  </p>
+  <ul class="avance">
+    @for (a of estudio.avance(); track a.tema) {
+      <li>
+        <span>{{ nombreTema(a.tema) }}</span>
+        <progress
+          max="100"
+          [value]="a.porcentaje"
+          [attr.aria-label]="'Avance en ' + nombreTema(a.tema)"
+        ></progress>
+        <span class="valor">{{ a.porcentaje }} %</span>
+        <span class="nota">{{ a.vistas }} de {{ a.total }} vistas</span>
+      </li>
+    }
+  </ul>
+</section>
+
+<section aria-labelledby="t-debiles">
+  <h2 id="t-debiles">Lo que se te escapa</h2>
+  @if (estudio.debiles().length) {
+    <p class="nota">Léelo antes de entrar a la entrevista.</p>
+    <ul class="debiles">
+      @for (d of estudio.debiles(); track d.tarjeta.id) {
+        <li>
+          <strong>{{ d.tarjeta.pregunta }}</strong>
+          <ul>
+            @for (p of d.puntos; track $index) {
+              <li>{{ p }}</li>
+            }
+          </ul>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="nota">Aquí aparecerán los puntos que olvides mencionar al repasar.</p>
+  }
+</section>
