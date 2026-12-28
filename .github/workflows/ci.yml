@@ -34,7 +34,8 @@ jobs:
           java-version: '17'
           cache: maven
       - uses: actions/setup-node@v4
-        if: hashFiles(format('{0}/package.json', matrix.app)) != ''
+        # .nvmrc: suites de Java que compilan una app de Node vecina.
+        if: hashFiles(format('{0}/package.json', matrix.app), format('{0}/.nvmrc', matrix.app)) != ''
         with:
           node-version: '22'
       - uses: actions/setup-dotnet@v4
@@ -61,4 +62,11 @@ jobs:
         with:
           name: ${{ steps.reporte.outputs.nombre }}
           path: ${{ matrix.app }}/playwright-report
+          retention-days: 14
+      - name: Subir reporte HTML de Cucumber
+        uses: actions/upload-artifact@v4
+        if: always() && hashFiles(format('{0}/target/cucumber/reporte.html', matrix.app)) != ''
+        with:
+          name: ${{ steps.reporte.outputs.nombre }}
+          path: ${{ matrix.app }}/target/cucumber
           retention-days: 14
