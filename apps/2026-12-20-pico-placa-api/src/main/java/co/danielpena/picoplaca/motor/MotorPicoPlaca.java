@@ -94,6 +94,9 @@ public class MotorPicoPlaca {
     private Optional<LocalDate> proximaRestriccion(Ciudad ciudad, Placa placa, LocalDate desde) {
         for (int i = 1; i <= DIAS_BUSQUEDA_PROXIMA; i++) {
             LocalDate fecha = desde.plusDays(i);
+            if (fecha.getYear() > FestivosColombia.ANIO_MAXIMO) {
+                break; // Más allá no se pueden calcular festivos: no hay próxima fecha conocida.
+            }
             if (!reglasQueAplican(ciudad, placa, fecha).isEmpty()) {
                 return Optional.of(fecha);
             }

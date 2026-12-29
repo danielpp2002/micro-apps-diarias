@@ -136,6 +136,14 @@ class MotorPicoPlacaTest {
     }
 
     @Test
+    void alFinalDelRangoDeFestivosRespondeSinProximaRestriccion() {
+        ResultadoConsulta r = motor.consultar("bogota", "ABC121", LocalDateTime.of(2200, 12, 31, 7, 0));
+
+        assertThat(r.restriccionHoy()).isTrue();
+        assertThat(r.proximaRestriccion()).isNull();
+    }
+
+    @Test
     void ciudadDesconocidaLanzaExcepcion() {
         assertThatThrownBy(() -> motor.consultar("gotham", "ABC123", LocalDateTime.now()))
                 .isInstanceOf(CiudadNoEncontradaException.class);

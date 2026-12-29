@@ -13,13 +13,13 @@ Suite de pruebas de **caja negra** para la [API de pico y placa](../2026-12-20-p
 | `CoherenciaTest` | Que los endpoints no se contradigan: el calendario del mes coincide con preguntar día por día, la próxima restricción es el siguiente día del calendario y ningún festivo aparece como restringido. |
 | `FestivosTest` | Semana Santa, festivos trasladados, orden y límites del rango de años. |
 | `ErroresTest` | Ciudad, placa, fecha, mes y año inválidos, parámetros ausentes y método no permitido, con el formato RFC 7807. |
-| `HallazgosTest` | Los defectos conocidos, descritos abajo. |
+| `HallazgosTest` | Regresión de los defectos encontrados y ya corregidos, descritos abajo. |
 
-**78 pruebas.**
+**80 pruebas.**
 
 ### Defectos encontrados
 
-La suite encontró tres defectos que las 49 pruebas propias de la API no veían. El más serio: si `fechaHora` llega en UTC (como la envía `toISOString()` de JavaScript), la API ignora la zona horaria y puede responder por el día equivocado. Los pasos, el resultado esperado y la causa probable de cada uno están en [HALLAZGOS.md](HALLAZGOS.md).
+La suite encontró tres defectos que las 49 pruebas propias de la API no veían. El más serio: si `fechaHora` llegaba en UTC (como la envía `toISOString()` de JavaScript), la API ignoraba la zona horaria y podía responder por el día equivocado. Los tres ya están corregidos. Los pasos, la causa y la corrección de cada uno están en [HALLAZGOS.md](HALLAZGOS.md).
 
 ### ¿Las pruebas de verdad detectan errores?
 
@@ -48,7 +48,7 @@ No hay que arrancar nada antes. Otras formas de correrla:
 
 ```bash
 mvn test -Dgroups=humo                          # solo el contrato, revisión rápida
-mvn test -DexcludedGroups=defecto-conocido      # sin los defectos conocidos
+mvn test -Dgroups=regresion                     # solo los defectos corregidos
 mvn test -Dapi.url=http://localhost:8080        # contra una API que ya está arriba
 ```
 
@@ -61,7 +61,7 @@ Si algo falla, la consola muestra la petición y la respuesta completas. El regi
 - **Una sola instancia para toda la suite.** Una extensión de JUnit la levanta la primera vez y la cierra al final. Es seguro porque la API es de solo lectura.
 - **Datos en CSV.** Agregar un caso es agregar una línea, sin tocar Java.
 - **Propiedades además de ejemplos.** `CoherenciaTest` no repite las reglas de ninguna ciudad, así que sigue sirviendo si un decreto cambia dígitos u horarios.
-- **Los defectos conocidos se prueban, no se ocultan.** Una prueba deshabilitada se olvida. Estas describen el comportamiento actual y fallan cuando alguien lo corrige, que es el momento de actualizarlas.
+- **Los defectos se prueban desde que aparecen.** Mientras estuvieron abiertos, `HallazgosTest` describía el comportamiento equivocado; al corregir la API esas pruebas fallaron, como se esperaba, y pasaron a exigir el comportamiento correcto.
 
 ## Retroalimentación
 

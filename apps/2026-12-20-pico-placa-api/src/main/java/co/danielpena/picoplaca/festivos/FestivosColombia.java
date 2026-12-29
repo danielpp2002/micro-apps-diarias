@@ -23,6 +23,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class FestivosColombia {
 
+    public static final int ANIO_MINIMO = 1984;
+    public static final int ANIO_MAXIMO = 2200;
+
     private static final Map<MonthDay, String> FIJOS = Map.of(
             MonthDay.of(1, 1), "Año Nuevo",
             MonthDay.of(5, 1), "Día del Trabajo",
@@ -43,8 +46,8 @@ public class FestivosColombia {
     private final Map<Integer, List<Festivo>> cache = new ConcurrentHashMap<>();
 
     public List<Festivo> delAnio(int anio) {
-        if (anio < 1984 || anio > 2200) {
-            throw new IllegalArgumentException("El año debe estar entre 1984 y 2200");
+        if (anio < ANIO_MINIMO || anio > ANIO_MAXIMO) {
+            throw new IllegalArgumentException("El año debe estar entre " + ANIO_MINIMO + " y " + ANIO_MAXIMO);
         }
         return cache.computeIfAbsent(anio, this::calcular);
     }
