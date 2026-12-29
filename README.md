@@ -25,6 +25,12 @@ Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README co
 | 15 | [Pruebas BDD: Carta a la medida](apps/2026-12-28-bdd-carta-a-la-medida) | QA · Cucumber · Selenium · Java 17 · JUnit 6 | 53 pruebas de aceptación escritas en español y ejecutadas en Chrome, con reporte HTML, capturas al fallar y tres defectos documentados |
 | 16 | [Pruebas inestables API](apps/2026-12-29-pruebas-inestables-api) | Java 17 · Spring Boot · JPA · JUnit 5 | Guarda los reportes JUnit XML de cada ejecución y distingue pruebas inestables, rotas y cada vez más lentas, con la evidencia de cada una |
 
+## Apps extra (por pedido)
+
+| App | Stack | Descripción |
+|---|---|---|
+| [Cupos de parqueadero por placa](apps/2026-12-13-parqueadero-cupos-api) | Java 17 · Spring Boot · JPA/H2 · JUnit 5 | Registra vehículos verificados en el RUNT y asigna cupos por prioridad con lista de espera |
+
 ## Retroalimentación
 
 ¿Viste un error, tienes una mejora o quieres proponer una app? Abre un issue:
