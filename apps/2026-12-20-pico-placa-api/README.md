@@ -22,7 +22,7 @@ Motor de reglas de pico y placa **configurable por ciudad**: dada una placa, una
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/ciudades` | Ciudades configuradas y tipos de vehículo con regla |
-| GET | `/api/pico-placa?ciudad=bogota&placa=ABC126&fechaHora=2026-12-22T07:00:00` | Consulta puntual. Sin `fechaHora` usa la hora actual de Colombia |
+| GET | `/api/pico-placa?ciudad=bogota&placa=ABC126&fechaHora=2026-12-22T07:00:00` | Consulta puntual. Sin `fechaHora` usa la hora actual de Colombia; si trae zona o desfase (`Z`, `-05:00`) la convierte |
 | GET | `/api/pico-placa/calendario?ciudad=bogota&placa=ABC126&mes=2026-12` | Días del mes con restricción |
 | GET | `/api/festivos/2026` | Festivos de Colombia de un año |
 
@@ -45,7 +45,7 @@ Ejemplo de respuesta:
 }
 ```
 
-Los errores usan `application/problem+json` (RFC 7807) con mensajes en español: 404 para una ciudad que no existe y 400 para placas, fechas o parámetros inválidos.
+Los errores usan `application/problem+json` (RFC 7807) con mensajes en español: 404 para una ciudad o ruta que no existe, 400 para placas, fechas o parámetros inválidos, 405 para métodos no permitidos y 406 si se pide un formato distinto de JSON.
 
 ## Cómo ejecutarla
 
@@ -68,12 +68,12 @@ curl "http://localhost:8080/api/pico-placa?ciudad=bogota&placa=ABC126"
 mvn test
 ```
 
-49 pruebas:
+59 pruebas:
 
 - `FestivosColombiaTest`: los 18 festivos de 2026, Semana Santa de varios años y traslado al lunes.
 - `PlacaTest`: normalización, carros, motos y formatos inválidos.
 - `MotorPicoPlacaTest`: paridad, límites de la franja, festivos, fines de semana, dos franjas, primer dígito de motos, calendario, próxima restricción y validación de la configuración.
-- `PicoPlacaControllerTest` (MockMvc): endpoints con la configuración real de `application.yml`, reloj fijo y errores.
+- `PicoPlacaControllerTest` (MockMvc): endpoints con la configuración real de `application.yml`, reloj fijo, zonas horarias y errores.
 
 ## Decisiones de diseño
 

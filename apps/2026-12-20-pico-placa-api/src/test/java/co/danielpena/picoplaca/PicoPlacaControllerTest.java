@@ -3,7 +3,9 @@ package co.danielpena.picoplaca;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -11,6 +13,8 @@ import java.time.Clock;
 import java.time.ZonedDateTime;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -120,6 +124,53 @@ class PicoPlacaControllerTest {
                         .param("fechaHora", "mañana"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Formato inválido"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "2026-12-23T02:30:00Z,                      2026-12-22T21:30:00",
+        "2026-12-22T21:30:00-05:00,                 2026-12-22T21:30:00",
+        "2026-12-23T03:30:00+01:00,                 2026-12-22T21:30:00",
+        "2026-12-23T03:30:00+01:00[Europe/Madrid],  2026-12-22T21:30:00",
+        "2026-12-22T21:30:00,                       2026-12-22T21:30:00"
+    })
+    void convierteLaZonaHorariaALaDeColombia(String enviada, String evaluada) throws Exception {
+        mvc.perform(get("/api/pico-placa").param("ciudad", "bogota").param("placa", "ABC126")
+                        .param("fechaHora", enviada))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fechaHora").value(evaluada))
+                .andExpect(jsonPath("$.diaSemana").value("martes"));
+    }
+
+    @Test
+    void fechaHoraVaciaUsaLaHoraActual() throws Exception {
+        mvc.perform(get("/api/pico-placa").param("ciudad", "bogota").param("placa", "ABC126").param("fechaHora", ""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fechaHora").value("2026-12-22T07:15:00"));
+    }
+
+    @Test
+    void metodoNoPermitidoUsaElMismoFormatoDeError() throws Exception {
+        mvc.perform(post("/api/pico-placa"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(header().string("Allow", "GET"))
+                .andExpect(content().contentType("application/problem+json"))
+                .andExpect(jsonPath("$.title").value("Método no permitido"));
+    }
+
+    @Test
+    void rutaInexistenteUsaElMismoFormatoDeError() throws Exception {
+        mvc.perform(get("/api/no-existe"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType("application/problem+json"))
+                .andExpect(jsonPath("$.detail").value("No existe la ruta '/api/no-existe'"));
+    }
+
+    @Test
+    void formatoNoDisponibleUsaElMismoFormatoDeError() throws Exception {
+        mvc.perform(get("/api/ciudades").accept("application/xml"))
+                .andExpect(status().isNotAcceptable())
+                .andExpect(content().contentType("application/problem+json"));
     }
 
     @Test

@@ -45,12 +45,12 @@ public class PicoPlacaController {
                 .toList();
     }
 
-    /** Si no se envía fechaHora, se usa la hora actual de Colombia. */
+    /** Si no se envía fechaHora, se usa la hora actual de Colombia. La lee {@link FechaHoraColombiaConverter}. */
     @GetMapping("/pico-placa")
     public ResultadoConsulta consultar(
             @RequestParam String ciudad,
             @RequestParam String placa,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaHora) {
+            @RequestParam(required = false) LocalDateTime fechaHora) {
         return motor.consultar(ciudad, placa, fechaHora != null ? fechaHora : LocalDateTime.now(reloj));
     }
 
