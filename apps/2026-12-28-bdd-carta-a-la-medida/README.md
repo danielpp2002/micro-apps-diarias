@@ -19,18 +19,17 @@ Esquema del escenario: En tono <tono>, la carta nunca afirma lo que no sé
 
 | Característica | Escenarios | Qué valida |
 |---|---|---|
-| [Leer la vacante](src/test/resources/caracteristicas/1_leer_vacante.feature) | 16 | Obligatorio o deseable, nombres parecidos (Java y JavaScript) y años de experiencia |
+| [Leer la vacante](src/test/resources/caracteristicas/1_leer_vacante.feature) | 17 | Obligatorio o deseable, nombres parecidos (Java y JavaScript) y años de experiencia |
 | [Saber cuánto cumplo](src/test/resources/caracteristicas/2_cuanto_cumplo.feature) | 10 | Cálculo de la cobertura, logros que respaldan habilidades y aviso de experiencia |
-| [Redactar la carta](src/test/resources/caracteristicas/3_redactar_carta.feature) | 7 | Texto completo, tonos, contacto y que nunca prometa lo que falta |
+| [Redactar la carta](src/test/resources/caracteristicas/3_redactar_carta.feature) | 8 | Texto completo, tonos, contacto y que nunca prometa lo que falta |
 | [Editar y enviar](src/test/resources/caracteristicas/4_editar_y_enviar.feature) | 6 | Edición manual, portapapeles permitido y bloqueado, y enlace de correo con símbolos |
-| [Mi perfil](src/test/resources/caracteristicas/5_mi_perfil.feature) | 11 | Guardado, validaciones, datos dañados, uso con teclado y pantalla de celular |
-| [Defectos abiertos](src/test/resources/caracteristicas/6_defectos.feature) | 3 | Lo que la app debería hacer y todavía no hace |
+| [Mi perfil](src/test/resources/caracteristicas/5_mi_perfil.feature) | 12 | Guardado, validaciones, datos dañados, uso con teclado y pantalla de celular |
 
 **53 pruebas.** Además, todos los escenarios fallan si aparece un error en la consola del navegador.
 
 ### Defectos encontrados
 
-La suite encontró tres defectos que las 71 pruebas propias de la app no veían. El más serio: una vacante que pide "1,5 años de experiencia" se lee como si pidiera 5. Los pasos y la causa probable de cada uno están en [HALLAZGOS.md](HALLAZGOS.md).
+La suite encontró tres defectos que las 71 pruebas propias de la app no veían. El más serio: una vacante que pide "1,5 años de experiencia" se leía como si pidiera 5. **Los tres ya están corregidos**, y sus escenarios quedaron como pruebas de regresión. Los pasos y la causa de cada uno están en [HALLAZGOS.md](HALLAZGOS.md).
 
 ### ¿Las pruebas de verdad detectan errores?
 
@@ -85,7 +84,7 @@ En un contenedor, `CHROME_BINARIO` y `CHROME_ARGUMENTOS` (por ejemplo `--no-sand
 - **Los elementos se buscan por su etiqueta visible.** Si alguien rompe la relación entre un campo y su etiqueta, la prueba falla, y ese también es un problema de accesibilidad.
 - **Un navegador nuevo por escenario.** El perfil se guarda en `localStorage`, así que compartir navegador haría que un escenario dependa de otro. A cambio se corren tres a la vez.
 - **Sin pausas fijas.** Cada acción espera a que la app termine de pintar y cada verificación se reintenta hasta 3 segundos. Lo primero evita que un "la carta no dice..." pase solo porque la pantalla aún no cambia.
-- **Los defectos se escriben como deberían funcionar.** `DefectosConocidosTest` corre esos escenarios y exige que fallen por una verificación incumplida. Cuando alguien corrige uno, la prueba avisa que hay que quitarle la etiqueta.
+- **Los defectos se escriben como deberían funcionar.** Un defecto abierto lleva la etiqueta `@defecto-conocido`; `DefectosConocidosTest` corre esos escenarios y exige que fallen por una verificación incumplida. Cuando alguien corrige uno, la prueba avisa que hay que quitarle la etiqueta.
 - **La app siempre se recompila.** Probar una compilación vieja daría resultados que no corresponden al código.
 
 ## Limitaciones conocidas

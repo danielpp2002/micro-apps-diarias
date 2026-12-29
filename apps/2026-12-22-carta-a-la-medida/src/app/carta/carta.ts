@@ -37,6 +37,13 @@ export interface Comparacion {
   faltaExperiencia: boolean;
 }
 
+export const ANIOS_MAXIMOS = 60;
+
+/** Los años del perfil, o null si están fuera de rango: la carta no debe repetir un dato con error. */
+function aniosValidos({ anios }: Perfil): number | null {
+  return anios !== null && anios >= 0 && anios <= ANIOS_MAXIMOS ? anios : null;
+}
+
 const MAX_HABILIDADES_EN_CARTA = 6;
 const peso = (r: Requisito) => (r.obligatorio ? 2 : 1);
 const sumar = (requisitos: Requisito[]) => requisitos.reduce((total, r) => total + peso(r), 0);
@@ -58,12 +65,13 @@ export function comparar(perfil: Perfil, vacante: AnalisisVacante): Comparacion 
   const cumple = vacante.requisitos.filter((r) => propias.has(r.habilidad.id));
   const falta = vacante.requisitos.filter((r) => !propias.has(r.habilidad.id));
   const total = sumar(vacante.requisitos);
+  const anios = aniosValidos(perfil);
   return {
     cumple,
     falta,
     porcentaje: total ? Math.round((sumar(cumple) / total) * 100) : null,
     faltaExperiencia:
-      vacante.aniosPedidos !== null && perfil.anios !== null && perfil.anios < vacante.aniosPedidos,
+      vacante.aniosPedidos !== null && anios !== null && anios < vacante.aniosPedidos,
   };
 }
 
@@ -142,7 +150,8 @@ export function redactar(
     : '';
 
   const titulo = perfil.titulo.trim();
-  const experiencia = perfil.anios ? `${textoAnios(perfil.anios)} de experiencia` : '';
+  const anios = aniosValidos(perfil);
+  const experiencia = anios ? `${textoAnios(anios)} de experiencia` : '';
   const presentacion = [
     titulo && `Mi perfil es ${titulo}`,
     experiencia && (titulo ? `con ${experiencia}` : `Tengo ${experiencia}`),

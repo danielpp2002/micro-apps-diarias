@@ -22,7 +22,7 @@ Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README co
 | 12 | [Reunión justa](apps/2026-12-25-reunion-justa) | React 19 · TypeScript · Vite · Vitest | Encuentra la hora que menos molesta a un equipo en varios países, rota la carga por semanas, avisa cambios de hora y exporta a .ics |
 | 13 | [Extracto claro API](apps/2026-12-26-extracto-claro-api) | .NET 8 · Minimal API · xUnit | Lee el extracto CSV de cualquier formato común y muestra gasto por categoría, cobros que se repiten, posibles duplicados y costos del banco, sin guardar nada |
 | 14 | [Repaso para entrevistas](apps/2026-12-27-repaso-entrevista) | Angular 22 · Signals · Router · Vitest | Practica preguntas técnicas en voz alta, marca los puntos clave que dijiste y sigue un plan de repaso que se ajusta a la fecha de tu entrevista |
-| 15 | [Pruebas BDD: Carta a la medida](apps/2026-12-28-bdd-carta-a-la-medida) | QA · Cucumber · Selenium · Java 17 · JUnit 6 | 53 pruebas de aceptación escritas en español y ejecutadas en Chrome, con reporte HTML, capturas al fallar y tres defectos documentados |
+| 15 | [Pruebas BDD: Carta a la medida](apps/2026-12-28-bdd-carta-a-la-medida) | QA · Cucumber · Selenium · Java 17 · JUnit 6 | 53 pruebas de aceptación escritas en español y ejecutadas en Chrome, con reporte HTML, capturas al fallar y tres defectos encontrados y corregidos |
 | 16 | [Pruebas inestables API](apps/2026-12-29-pruebas-inestables-api) | Java 17 · Spring Boot · JPA · JUnit 5 | Guarda los reportes JUnit XML de cada ejecución y distingue pruebas inestables, rotas y cada vez más lentas, con la evidencia de cada una |
 
 ## Retroalimentación

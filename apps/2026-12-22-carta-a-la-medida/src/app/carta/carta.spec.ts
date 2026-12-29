@@ -50,6 +50,7 @@ describe('comparar', () => {
     [1, false],
     [0.5, true],
     [null, false],
+    [-3, false],
   ])('con %s años frente a 1 pedido, faltaExperiencia es %s', (anios, esperado) => {
     const vacante = analizarVacante('1 año de experiencia');
     expect(comparar({ ...perfil, anios }, vacante).faltaExperiencia).toBe(esperado);
@@ -132,6 +133,10 @@ describe('redactar', () => {
     expect(texto).toMatch(/^Hola, Marta:/);
     expect(texto).toContain('Un ejemplo de mi trabajo: Hice una API REST en Java.');
     expect(texto).not.toContain('panel');
+  });
+
+  it.each([-3, 61])('omite %s años de experiencia, que el formulario marca como error', (anios) => {
+    expect(carta('Java', {}, { ...perfil, anios })).not.toContain('de experiencia');
   });
 
   it('con todo vacío no deja huecos ni textos rotos', () => {

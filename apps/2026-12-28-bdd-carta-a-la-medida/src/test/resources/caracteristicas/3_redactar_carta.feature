@@ -65,6 +65,10 @@ Característica: Redactar una carta honesta
     Cuando escribo "Marta Ruiz" en "Persona de contacto (opcional)"
     Entonces la carta empieza por "Reciba un cordial saludo, Marta Ruiz:"
 
+  Escenario: Unos años de experiencia inválidos no llegan a la carta
+    Cuando escribo "-3" en "Años de experiencia"
+    Entonces la carta no dice "de experiencia"
+
   Escenario: Reconocer con franqueza solo lo obligatorio que me falta
     Cuando pego la vacante "Java y Kubernetes. AWS es un plus"
     Y pido reconocer los requisitos que me faltan

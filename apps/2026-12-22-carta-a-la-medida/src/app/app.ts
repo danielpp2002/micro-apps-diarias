@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { map } from 'rxjs';
 import { AlmacenPerfil } from './carta/almacen.service';
 import {
+  ANIOS_MAXIMOS,
   asunto,
   comparar,
   enlaceCorreo,
@@ -41,7 +42,7 @@ export class App {
       enlace: [this.guardado.enlace, Validators.pattern(/^https?:\/\/\S+$/)],
       anios: this.fb.control<number | null>(this.guardado.anios, [
         Validators.min(0),
-        Validators.max(60),
+        Validators.max(ANIOS_MAXIMOS),
       ]),
       habilidades: this.guardado.habilidades,
       logros: this.guardado.logros,
@@ -89,7 +90,7 @@ export class App {
 
   protected cargarEjemplo(): void {
     // No pisa un perfil ya escrito: solo llena la vacante.
-    const conPerfil = this.perfil().nombre || this.perfil().habilidades || this.perfil().logros;
+    const conPerfil = Object.values(this.perfil()).some((v) => v !== null && String(v).trim());
     this.formulario.patchValue({
       vacante: VACANTE_EJEMPLO,
       destino: DESTINO_EJEMPLO,

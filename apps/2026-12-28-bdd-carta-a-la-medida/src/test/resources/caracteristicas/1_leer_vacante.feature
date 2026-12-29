@@ -53,6 +53,7 @@ Característica: Leer lo que pide una vacante
     Ejemplos:
       | vacante                                | indicación                     |
       | Mínimo 2 años de experiencia           | Pide 2 años de experiencia.    |
+      | Java con 1,5 años de experiencia       | Pide 1,5 años de experiencia.  |
       | Experiencia de dos (2) años            | Pide 2 años de experiencia.    |
       | Experiencia mínima de 6 meses          | Pide 6 meses de experiencia.   |
       | Experiencia de 1 a 3 años en desarrollo | Pide 1 año de experiencia.    |

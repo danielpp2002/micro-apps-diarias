@@ -32,7 +32,8 @@ const NUMEROS: Record<string, number> = {
   seis: 6,
   six: 6,
 };
-const NUMERO = `\\d+|${Object.keys(NUMEROS).join('|')}`;
+// El decimal va primero: si no, "1,5 años" se leería como 5.
+const NUMERO = `\\d[.,]\\d{1,2}|\\d+|${Object.keys(NUMEROS).join('|')}`;
 const TIEMPO = new RegExp(
   `(?<![\\p{L}\\p{N}])(${NUMERO})\\s*(?:\\(\\d+\\))?\\s*(?:(?:a|o|y|-|–|to)\\s*(?:${NUMERO}))?\\s*\\+?\\s*(anos?|years?|mes(?:es)?|months?)(?![\\p{L}])`,
   'gu',
@@ -106,7 +107,7 @@ function extraerAnios(normalizado: string): number | null {
     .filter((f) => /experiencia|experience/.test(f) && !HABLA_LA_EMPRESA.test(f))
     .flatMap((f) => [...f.matchAll(TIEMPO)])
     .map(([, numero, unidad]) => {
-      const cantidad = NUMEROS[numero] ?? Number(numero);
+      const cantidad = NUMEROS[numero] ?? Number(numero.replace(',', '.'));
       return unidad.startsWith('m') ? cantidad / 12 : cantidad;
     });
   return valores.length ? Math.max(...valores) : null;

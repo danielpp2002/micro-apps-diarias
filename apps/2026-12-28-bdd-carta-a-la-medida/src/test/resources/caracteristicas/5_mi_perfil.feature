@@ -41,14 +41,18 @@ Característica: Conservar mi perfil
       | otro tipo de dato | [1, 2]           |
       | campo numérico    | {\"nombre\": 5}  |
 
-  Escenario: El ejemplo no reemplaza un perfil con nombre
+  Esquema del escenario: El ejemplo no reemplaza un perfil que solo tiene <campo>
     Dado que abro la aplicación
-    Y que mi perfil es:
-      | Nombre | Carlos Prueba |
-    Cuando pulso "Cargar ejemplo"
+    Cuando escribo "<valor>" en "<campo>"
+    Y pulso "Cargar ejemplo"
     Entonces veo el mensaje "Ejemplo cargado."
-    Y el campo "Nombre" contiene "Carlos Prueba"
+    Y el campo "<campo>" contiene "<valor>"
     Y el campo "Empresa" contiene "Empresa Ficticia S.A.S."
+
+    Ejemplos:
+      | campo    | valor         |
+      | Nombre   | Carlos Prueba |
+      | Teléfono | 311 111 1111  |
 
   Escenario: Cargar el ejemplo usando solo el teclado
     Dado que abro la aplicación

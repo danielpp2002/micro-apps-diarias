@@ -17,8 +17,8 @@ import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
 import org.junit.platform.launcher.core.LauncherFactory;
 
 /**
- * Los escenarios de {@code defectos.feature} describen lo que la app debería hacer y hoy no hace.
- * Aquí se corren y se exige que fallen: cuando alguien corrige un defecto, esta prueba avisa que
+ * Los escenarios con {@code @defecto-conocido} describen lo que la app debería hacer y hoy no hace.
+ * Aquí se corren y se exige que fallen; si no hay defectos abiertos, no corre ninguno. Cuando alguien corrige un defecto, esta prueba avisa que
  * ya se le puede quitar la etiqueta {@code @defecto-conocido}.
  */
 class DefectosConocidosTest {
@@ -26,7 +26,6 @@ class DefectosConocidosTest {
   @TestFactory
   Stream<DynamicTest> siguenAbiertos() {
     Map<String, TestExecutionResult> resultados = correr();
-    assertThat(resultados).as("escenarios con @defecto-conocido").isNotEmpty();
     return resultados.entrySet().stream()
         .map(e -> DynamicTest.dynamicTest(e.getKey(), () -> comprobar(e.getValue())));
   }

@@ -127,11 +127,15 @@ describe('App (carta a la medida)', () => {
     );
   });
 
-  it('el ejemplo no pisa un perfil ya escrito', async () => {
+  it.each([
+    ['Nombre', 'Mi nombre'],
+    ['Teléfono', '311 111 1111'],
+    ['Años', '0'],
+  ])('el ejemplo no pisa un perfil que solo tiene %s', async (etiqueta, valor) => {
     await iniciar();
-    await escribir('Nombre', 'Mi nombre');
+    await escribir(etiqueta, valor);
     await pulsar('Cargar ejemplo');
-    expect(campo('Nombre').value).toBe('Mi nombre');
+    expect(campo(etiqueta).value).toBe(valor);
     expect(campo('Empresa').value).toBe('Empresa Ficticia S.A.S.');
   });
 
