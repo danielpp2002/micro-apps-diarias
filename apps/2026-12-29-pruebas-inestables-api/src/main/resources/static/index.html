@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas inestables</title>
+<style>
+  :root { color-scheme: light; --tinta:#1d2733; --suave:#5a6675; --linea:#dde3ea; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,sans-serif; color:var(--tinta); background:#f6f8fa; }
+  main { max-width:960px; margin:auto; padding:32px 16px; }
+  h1 { margin:0 0 4px; } h2 { font-size:1rem; margin:0; overflow-wrap:anywhere; } p { margin:4px 0; }
+  .suave { color:var(--suave); font-size:.9rem; }
+  select { font:inherit; padding:6px 8px; margin:16px 0; max-width:100%; }
+  dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; margin:0 0 8px; }
+  dl div, article { background:#fff; border:1px solid var(--linea); border-radius:8px; padding:12px 16px; }
+  dt { color:var(--suave); font-size:.85rem; } dd { margin:0; font-size:1.7rem; font-weight:600; }
+  article { margin-top:12px; }
+  .cabeza { display:flex; gap:12px; justify-content:space-between; align-items:start; }
+  .marca { font-size:.8rem; font-weight:600; border:1px solid; border-radius:4px; padding:1px 8px; white-space:nowrap; }
+  .INESTABLE { color:#8a4b00; } .ROTA { color:#a3192b; } .SOSPECHOSA { color:#5b3a9e; } .ESTABLE { color:#245c87; }
+  .tira { display:flex; flex-wrap:wrap; gap:3px; margin:10px 0 6px; padding:0; list-style:none; }
+  .tira li { width:22px; height:22px; border-radius:4px; font:600 12px/22px ui-monospace,monospace; text-align:center; }
+  .P { background:#d8efe0; color:#14532d; } .F { background:#b4232f; color:#fff; } .R { background:#f7c873; color:#4a2c00; }
+  .O,.ausente { background:#e6eaef; color:#4b5663; } .caida { outline:2px dashed #1d2733; outline-offset:-2px; }
+  code { overflow-wrap:anywhere; font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pruebas inestables</h1>
+  <p class="suave">Qué pruebas fallan sin que cambie el código, cuáles están rotas y cuáles se volvieron lentas.</p>
+  <label>Proyecto y rama <select id="rama"></select></label>
+  <div id="salida" aria-live="polite"></div>
+</main>
+<script>
+  const salida = document.getElementById('salida');
+  const selector = document.getElementById('rama');
+  // Siempre textContent: los nombres y errores de las pruebas son texto de terceros.
+  const crear = (etiqueta, clase, texto) => {
+    const e = document.createElement(etiqueta);
+    if (clase) e.className = clase;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  };
+  const SIGNIFICADO = { P: 'pasó', F: 'falló', R: 'pasó al reintentar', O: 'omitida', '-': 'no apareció' };
+
+  function tarjeta(prueba, ejecuciones) {
+    const a = crear('article');
+    const cabeza = crear('div', 'cabeza');
+    cabeza.append(crear('h2', '', prueba.nombre),
+      crear('span', `marca ${prueba.diagnostico}`, prueba.diagnostico === 'ESTABLE' ? 'MÁS LENTA' : prueba.diagnostico));
+    const tira = crear('ol', 'tira');
+    [...prueba.historial].forEach((letra, i) => {
+      const e = ejecuciones[i];
+      const li = crear('li', `${letra === '-' ? 'ausente' : letra}${e.caida ? ' caida' : ''}`, letra);
+      li.title = `${e.fecha.slice(0, 10)} · ${e.commit.slice(0, 7)} · ${SIGNIFICADO[letra]}${e.caida ? ' (ejecución caída)' : ''}`;
+      tira.append(li);
+    });
+    a.append(cabeza, crear('p', 'suave', prueba.clase), tira);
+    prueba.evidencias.forEach(t => a.append(crear('p', '', t)));
+    if (prueba.lentitud) {
+      a.append(crear('p', '', `Pasó de ${prueba.lentitud.antesMs} ms a ${prueba.lentitud.ahoraMs} ms`));
+    }
+    if (prueba.ultimoError) a.append(crear('code', 'suave', prueba.ultimoError));
+    return a;
+  }
+
+  async function mostrar() {
+    const { proyecto, rama } = JSON.parse(selector.value);
+    const r = await fetch(`/api/proyectos/${encodeURIComponent(proyecto)}/informe?rama=${encodeURIComponent(rama)}`);
+    const informe = await r.json();
+    if (!r.ok) { salida.replaceChildren(crear('p', '', informe.detail)); return; }
+    const s = informe.resumen;
+    const datos = crear('dl');
+    [['Inestables', s.inestables], ['Rotas', s.rotas], ['Sospechosas', s.sospechosas], ['Más lentas', s.lentas],
+     ['En rojo solo por inestables', `${s.rojasSoloPorInestables} de ${s.rojas}`]].forEach(([t, v]) => {
+      const d = crear('div'); d.append(crear('dt', '', t), crear('dd', '', v)); datos.append(d);
+    });
+    salida.replaceChildren(datos,
+      crear('p', 'suave', `${s.ejecuciones} ejecuciones y ${s.pruebas} pruebas. P pasó, F falló, R pasó al reintentar, O omitida, - no apareció. Borde punteado: ejecución caída, no cuenta como evidencia.`),
+      ...(informe.pruebas.length ? informe.pruebas.map(p => tarjeta(p, informe.ejecuciones))
+                                 : [crear('p', '', 'Ninguna prueba necesita atención.')]));
+  }
+
+  async function iniciar() {
+    const ramas = await (await fetch('/api/proyectos')).json();
+    if (!ramas.length) {
+      selector.disabled = true;
+      salida.append(crear('p', '', 'Todavía no hay ejecuciones. Envía la primera con el curl del README o arranca con el perfil demo.'));
+      return;
+    }
+    ramas.forEach(r => {
+      const o = crear('option', '', `${r.proyecto} · ${r.rama}`); o.value = JSON.stringify(r); selector.append(o);
+    });
+    selector.addEventListener('change', mostrar);
+    await mostrar();
+  }
+  iniciar().catch(() => salida.replaceChildren(crear('p', '', 'No se pudo cargar el informe.')));
+</script>
+</body>
+</html>

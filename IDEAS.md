@@ -21,6 +21,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 13 | 2026-12-26 | `2026-12-26-extracto-claro-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Análisis de extractos bancarios CSV con detección de formato: categorías con reglas propias, cobros recurrentes, posibles duplicados, 4x1000 y exportación segura para Excel |
 | 14 | 2026-12-27 | `2026-12-27-repaso-entrevista` | Angular 22 (signals, zoneless, Router con carga diferida), Vitest | Repaso espaciado de preguntas de entrevista calificado por puntos clave, con plan diario ajustado a la fecha de la entrevista y lista de lo que se olvida |
 | 15 | 2026-12-28 | `2026-12-28-bdd-carta-a-la-medida` | QA: Cucumber 8 (Gherkin en español), Selenium 4, JUnit 6 (Java 17) | Pruebas de aceptación BDD de Carta a la medida con Page Object, un navegador por escenario en paralelo, reporte HTML y defectos abiertos escritos como escenarios que deben fallar |
+| 16 | 2026-12-29 | `2026-12-29-pruebas-inestables-api` | Java 17, Spring Boot 4, Spring Data JPA, H2, JUnit 5 | Historial de reportes JUnit XML que distingue pruebas inestables, rotas y sospechosas por commit, detecta las que se vuelven lentas y entrega el informe en Markdown |
 
 ## En cola (sugerencias, se pueden cambiar)
 
@@ -47,8 +48,9 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - QA: pruebas basadas en propiedades (FsCheck) del lector de extractos, con CSV y montos generados al azar
 - QA: suite Playwright de Repaso para entrevistas con reloj simulado (page.clock) que estudie varios días seguidos y verifique el plan hasta la entrevista
 - Java: API que genera simulacros de entrevista por perfil de vacante, con tiempo por pregunta e historial de puntajes (Spring Boot + JUnit)
-- Java: servicio que lee reportes de pruebas (JUnit XML) de varias ejecuciones y señala las pruebas inestables y las que se vuelven lentas (Spring Boot + JUnit)
 - QA: suite Selenium con patrón Screenplay del comparador de ofertas, en Chrome y Firefox
+- React: explorador de reportes JUnit XML en el navegador que compare dos ejecuciones y muestre qué se rompió, qué se arregló y qué cambió de duración
+- QA: pruebas de integración de la API de pruebas inestables con Testcontainers y PostgreSQL, incluidos envíos simultáneos con el mismo identificador
 
 ## Reglas de rotación
 
