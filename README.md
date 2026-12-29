@@ -4,6 +4,21 @@ Una micro app nueva cada día, construida con las tecnologías que piden las vac
 
 Cada app vive en su propia carpeta dentro de [`apps/`](apps), tiene su README con cómo ejecutarla y sus tests corren en [CI](.github/workflows/ci.yml) en cada cambio.
 
+## Ecosistema
+
+Las apps también funcionan juntas, desde una sola dirección y pasándose datos: la carta se registra en el tablero, el tablero lleva la oferta al comparador y el inicio dice qué toca hoy.
+
+```bash
+node ecosistema/iniciar.mjs
+```
+
+[Cómo funciona y qué necesitas](ecosistema/README.md)
+
+| App | Stack | Descripción |
+|---|---|---|
+| [Puerta del ecosistema](apps/2026-12-29-puerta-ecosistema) | .NET 8 · YARP · xUnit | Sirve todas las apps desde un solo origen, con proxy a las APIs de Java y .NET |
+| [Centro del ecosistema](apps/2026-12-29-centro-ecosistema) | React 19 · TypeScript · Vitest | Tu día, consultas que combinan dos APIs y catálogo con el estado de cada app |
+
 ## Catálogo
 
 | Día | App | Stack | Descripción |

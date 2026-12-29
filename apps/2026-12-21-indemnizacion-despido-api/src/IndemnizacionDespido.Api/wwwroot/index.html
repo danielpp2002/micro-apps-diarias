@@ -64,7 +64,7 @@
         conJustaCausa: f.get('conJustaCausa') === 'on',
       };
       const salida = document.getElementById('resultado');
-      const r = await fetch('/api/indemnizaciones', {
+      const r = await fetch('api/indemnizaciones', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo),
       });
       const datos = await r.json();

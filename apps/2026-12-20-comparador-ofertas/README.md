@@ -36,7 +36,7 @@ Abre http://localhost:5173.
 npm test
 ```
 
-Corre la verificación de tipos (`tsc --noEmit`) y 39 tests:
+Corre la verificación de tipos (`tsc --noEmit`) y 48 tests:
 
 - `src/ofertas.test.ts` (29): cálculo con valores conocidos (2.500.000 laboral con 3 días presenciales a $6.400 = $35.418.821 al año), límites del auxilio en 2 mínimos, tabla del fondo de solidaridad, tope de 25 SMMLV, base del 70 % del integral, base del 40 % y mínimo de cotización del contratista, validaciones y orden de la comparación.
 - `src/App.test.tsx` (10): la interfaz como la usa una persona: escribir ofertas, ver la ganadora, empates, errores, agregar y quitar ofertas y recuperar lo guardado.

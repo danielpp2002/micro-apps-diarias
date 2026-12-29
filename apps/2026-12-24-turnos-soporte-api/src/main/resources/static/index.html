@@ -129,14 +129,14 @@ formulario.addEventListener('submit', evento => {
   evento.preventDefault();
   intentar(async () => {
     const solicitud = leerSolicitud();
-    mostrar(await (await enviar('/api/planes', solicitud)).json());
+    mostrar(await (await enviar('api/planes', solicitud)).json());
     ultimaSolicitud = solicitud;
   });
 });
 
 $('descargar').addEventListener('click', () => intentar(async () => {
   const persona = $('quien').value;
-  const ruta = '/api/planes/ical' + (persona ? `?persona=${encodeURIComponent(persona)}` : '');
+  const ruta = 'api/planes/ical' + (persona ? `?persona=${encodeURIComponent(persona)}` : '');
   const enlace = document.createElement('a');
   enlace.href = URL.createObjectURL(await (await enviar(ruta, ultimaSolicitud)).blob());
   enlace.download = 'guardias.ics';

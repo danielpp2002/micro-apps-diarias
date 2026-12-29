@@ -118,6 +118,13 @@
           @if (necesitaSeguimiento(p)) {
             <p class="aviso">{{ diasSinCambios(p) }} días sin cambios: escribe al reclutador</p>
           }
+          @if (siguientePaso(p); as paso) {
+            <p>
+              <a [href]="paso.enlace" [attr.aria-label]="paso.texto + ': ' + p.cargo + ' en ' + p.empresa">{{
+                paso.texto
+              }}</a>
+            </p>
+          }
           <div class="acciones">
             <label>
               Mover a

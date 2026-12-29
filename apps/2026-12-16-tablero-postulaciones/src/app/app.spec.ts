@@ -215,4 +215,20 @@ describe('App (tablero de postulaciones)', () => {
       'formato de un respaldo',
     );
   });
+
+  it('llena el formulario con lo que envía otra app y limpia la dirección', async () => {
+    history.replaceState(null, '', '/?empresa=Acme&cargo=QA&modalidad=hibrido');
+    await iniciar();
+
+    expect(campo('Empresa').value).toBe('Acme');
+    expect(campo('Modalidad').value).toBe('hibrido');
+    expect(raiz.querySelector('[role=status]')!.textContent).toContain('Datos recibidos');
+    expect(location.search).toBe('');
+    expect(cargos('Postulado')).toEqual([]);
+
+    await enviar();
+    expect(cargos('Postulado')).toEqual(['QA']);
+    // Abierta sola, sin el resto del ecosistema, no ofrece enlaces a otras apps.
+    expect(raiz.querySelector('.tarjeta a')).toBeNull();
+  });
 });

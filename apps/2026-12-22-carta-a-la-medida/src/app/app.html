@@ -185,6 +185,9 @@
       <div class="acciones">
         <button type="button" (click)="copiar()">Copiar carta</button>
         <a class="boton secundario" [href]="correoListo()">Abrir en mi correo</a>
+        @if (enlaceTablero(); as enlace) {
+          <a class="boton secundario" [href]="enlace">Registrar en el tablero</a>
+        }
       </div>
       <p role="status">{{ mensaje() }}</p>
     </section>

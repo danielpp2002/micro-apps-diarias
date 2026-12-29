@@ -1,0 +1,82 @@
+// Comprueba, a través de la puerta, que las apps encendidas funcionen en conjunto.
+
+/** @returns {Promise<boolean>} true si todo pasó */
+export async function verificar(url, apps) {
+  let fallos = 0;
+  const hay = (...ids) => ids.every((id) => apps.some((a) => a.id === id));
+  const revisar = async (nombre, prueba) => {
+    try {
+      await prueba();
+      console.log(`  ✓ ${nombre}`);
+    } catch (e) {
+      fallos++;
+      console.error(`  ✗ ${nombre}: ${e.message}`);
+    }
+  };
+  const pedir = async (ruta, cuerpo) => {
+    const r = await fetch(url + ruta, cuerpo && {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cuerpo),
+    });
+    const texto = await r.text();
+    exigir(r.ok, `${ruta} respondió ${r.status}: ${texto.slice(0, 200)}`);
+    return r.headers.get('content-type')?.includes('json') ? JSON.parse(texto) : texto;
+  };
+
+  console.log('Verificando:');
+  await revisar('El centro abre con sus recursos', async () => recursos(await pedir('/'), '/', pedir));
+  for (const app of apps.filter((a) => a.tipo === 'web' || a.tipo === 'api')) {
+    await revisar(`${app.nombre} abre desde la puerta`, async () => {
+      const ruta = `/apps/${app.id}/`;
+      const html = await pedir(ruta);
+      exigir(html.includes('/ecosistema/barra.js'), 'la página no trae la barra');
+      // Una ruta absoluta funciona con la app sola, pero no detrás de la puerta.
+      exigir(!/fetch\(\s*['"`]\/(?!apps\/|ecosistema\/)/.test(html), 'la página llama a una ruta absoluta');
+      if (app.tipo === 'web') await recursos(html, ruta, pedir);
+    });
+  }
+  await revisar('El estado coincide con lo encendido', async () => {
+    const estado = await pedir('/ecosistema/estado');
+    const caidas = estado.filter((e) => !e.disponible && hay(e.id)).map((e) => e.id);
+    exigir(caidas.length === 0, `no disponibles: ${caidas.join(', ')}`);
+  });
+  if (hay('validador', 'pico-placa')) {
+    await revisar('Carro: Validador CO y pico y placa aceptan la misma placa', async () => {
+      const v = await pedir('/apps/validador/api/validar/placa/ABC123');
+      exigir(v.valido === true, 'el validador rechazó ABC123');
+      const [ciudad] = await pedir('/apps/pico-placa/api/ciudades');
+      const r = await pedir(`/apps/pico-placa/api/pico-placa?ciudad=${ciudad.id}&placa=ABC123`);
+      exigir(typeof r.puedeCircular === 'boolean' && r.mensaje, 'respuesta sin decisión');
+    });
+  }
+  if (hay('prestaciones', 'indemnizacion')) {
+    await revisar('Cierre de contrato: prestaciones e indemnización aceptan los mismos datos', async () => {
+      const contrato = { fechaIngreso: '2025-02-01', salarioMensual: 3_000_000 };
+      const p = await pedir('/apps/prestaciones/api/liquidaciones', { ...contrato, fechaCorte: '2026-06-30' });
+      const i = await pedir('/apps/indemnizacion/api/indemnizaciones', {
+        ...contrato, fechaTerminacion: '2026-06-30', tipoContrato: 'Indefinido',
+      });
+      exigir(p.conceptos.length > 0 && p.conceptos.every((c) => c.concepto && c.valor >= 0), 'prestaciones sin conceptos');
+      exigir(i.valor > 0, 'indemnización sin valor');
+    });
+  }
+  console.log(fallos === 0 ? 'Todo funciona en conjunto.' : `${fallos} comprobaciones fallaron.`);
+  return fallos === 0;
+}
+
+/** Pide los scripts y estilos propios de la página: si la base quedó mal, aquí responden 404. */
+async function recursos(html, ruta, pedir) {
+  const base = /<base href="([^"]+)"/.exec(html)?.[1] ?? ruta;
+  const enlaces = [...html.matchAll(/(?:src|href)="([^"#]+\.(?:js|css))"/g)].map((m) => new URL(m[1], `http://x${base}`).pathname);
+  const propios = enlaces.filter((e) => !e.startsWith('/ecosistema/'));
+  exigir(propios.some((e) => e.endsWith('.js')), 'la página no carga ningún script');
+  for (const e of propios) {
+    exigir(e.startsWith(ruta), `${e} está fuera de ${ruta}`);
+    await pedir(e);
+  }
+}
+
+function exigir(condicion, mensaje) {
+  if (!condicion) throw new Error(mensaje);
+}

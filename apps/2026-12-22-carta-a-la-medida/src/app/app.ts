@@ -15,6 +15,7 @@ import {
   TONOS,
 } from './carta/carta';
 import { DESTINO_EJEMPLO, PERFIL_EJEMPLO, VACANTE_EJEMPLO } from './carta/ejemplo';
+import { enlaceA, limpiarDireccion } from './ecosistema';
 import { analizarVacante } from './carta/vacante';
 
 @Component({
@@ -78,7 +79,23 @@ export class App {
   );
   protected readonly mensaje = signal('');
 
+  /** Enlace para registrar esta postulación; null fuera del ecosistema o si faltan datos. */
+  protected readonly enlaceTablero = computed(() => {
+    const { empresa, cargo } = this.valores().destino;
+    return empresa.trim() && cargo.trim()
+      ? enlaceA('tablero', { empresa: empresa.trim(), cargo: cargo.trim() })
+      : null;
+  });
+
   constructor() {
+    const recibido = new URLSearchParams(location.search);
+    const empresa = recibido.get('empresa')?.trim() ?? '';
+    const cargo = recibido.get('cargo')?.trim() ?? '';
+    if (empresa || cargo) {
+      this.formulario.controls.destino.patchValue({ empresa, cargo });
+      this.mensaje.set('Empresa y cargo recibidos. Pega el texto de la vacante.');
+      limpiarDireccion();
+    }
     effect(() => {
       if (!this.almacen.guardar(this.perfil())) {
         this.mensaje.set(

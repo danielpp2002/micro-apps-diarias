@@ -1,0 +1,44 @@
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1c2925;
+  background: #f4f6f3;
+  line-height: 1.45;
+}
+body { margin: 0; }
+main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+h1 { margin: 0; font-size: 2.25rem; letter-spacing: -0.02em; }
+header p { margin: 0.25rem 0 1.25rem; color: #4d5b56; }
+h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
+h3 { margin: 0 0 0.5rem; font-size: 0.95rem; color: #4d5b56; }
+ul { list-style: none; margin: 0; padding: 0; }
+a { color: #0b5d48; }
+:focus-visible { outline: 2px solid #d97706; outline-offset: 2px; }
+
+.pendientes { background: #16302b; color: #fff; border-radius: 10px; }
+.pendientes li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 1.1rem; }
+.pendientes li + li { border-top: 1px solid #35524b; }
+.pendientes a { color: #ffd166; font-weight: 600; white-space: nowrap; }
+
+.consultas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 2.5rem; margin: 2.5rem 0; align-items: start; }
+form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; align-items: end; }
+label { display: grid; gap: 0.25rem; font-size: 0.85rem; font-weight: 600; min-width: 0; }
+input, select { font: inherit; font-size: 1rem; padding: 0.45rem 0.55rem; border: 1px solid #84928c; border-radius: 6px; background: #fff; min-width: 0; width: 100%; box-sizing: border-box; }
+button { font: inherit; font-weight: 600; padding: 0.5rem 1rem; border: 0; border-radius: 6px; background: #0b5d48; color: #fff; cursor: pointer; }
+button:disabled { background: #6b7872; cursor: default; }
+[role='alert'] { color: #a32018; }
+.si { color: #0b5d48; font-weight: 600; }
+.no { color: #a32018; font-weight: 600; }
+.nota { font-size: 0.8rem; color: #4d5b56; }
+table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 600; padding-bottom: 0.35rem; }
+th { text-align: left; font-weight: 400; }
+td { text-align: right; }
+th, td { padding: 0.35rem 0; border-bottom: 1px solid #d5dcd7; }
+tfoot th, tfoot td { font-weight: 700; border-bottom: 0; }
+
+.grupo { margin-bottom: 1.75rem; }
+.grupo ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 2rem; }
+.grupo li { display: grid; gap: 0.1rem; padding: 0.6rem 0; border-top: 1px solid #d5dcd7; align-content: start; }
+.grupo li a { font-weight: 600; }
+.grupo small { color: #4d5b56; }
+.grupo strong { color: #a32018; }

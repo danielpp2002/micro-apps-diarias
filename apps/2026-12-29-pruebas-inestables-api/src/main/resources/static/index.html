@@ -68,7 +68,7 @@
 
   async function mostrar() {
     const { proyecto, rama } = JSON.parse(selector.value);
-    const r = await fetch(`/api/proyectos/${encodeURIComponent(proyecto)}/informe?rama=${encodeURIComponent(rama)}`);
+    const r = await fetch(`api/proyectos/${encodeURIComponent(proyecto)}/informe?rama=${encodeURIComponent(rama)}`);
     const informe = await r.json();
     if (!r.ok) { salida.replaceChildren(crear('p', '', informe.detail)); return; }
     const s = informe.resumen;
@@ -84,7 +84,7 @@
   }
 
   async function iniciar() {
-    const ramas = await (await fetch('/api/proyectos')).json();
+    const ramas = await (await fetch('api/proyectos')).json();
     if (!ramas.length) {
       selector.disabled = true;
       salida.append(crear('p', '', 'Todavía no hay ejecuciones. Envía la primera con el curl del README o arranca con el perfil demo.'));
