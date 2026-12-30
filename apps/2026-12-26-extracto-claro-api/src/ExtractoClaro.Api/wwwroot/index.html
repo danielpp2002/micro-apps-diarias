@@ -130,7 +130,7 @@
     async function analizar(archivo) {
       $('estado').replaceChildren(crear('p', 'Analizando…'));
       try {
-        pintar(await (await enviar('/api/extractos/analisis', archivo)).json());
+        pintar(await (await enviar('api/extractos/analisis', archivo)).json());
         ultimo = archivo;
         $('estado').replaceChildren();
       } catch (e) {
@@ -149,13 +149,13 @@
     });
 
     $('ejemplo').addEventListener('click', async () => {
-      const r = await fetch('/ejemplo.csv');
+      const r = await fetch('ejemplo.csv');
       analizar(new File([await r.blob()], 'ejemplo.csv', { type: 'text/csv' }));
     });
 
     $('descargar').addEventListener('click', async () => {
       try {
-        const r = await enviar('/api/extractos/categorizado', ultimo);
+        const r = await enviar('api/extractos/categorizado', ultimo);
         const enlace = crear('a');
         enlace.href = URL.createObjectURL(await r.blob());
         enlace.download = 'extracto-categorizado.csv';

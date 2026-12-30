@@ -70,3 +70,24 @@ jobs:
           name: ${{ steps.reporte.outputs.nombre }}
           path: ${{ matrix.app }}/target/cucumber
           retention-days: 14
+
+  ecosistema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Todas las apps juntas
+        run: node ecosistema/iniciar.mjs --verificar
+      - name: Registros si algo falla
+        if: failure()
+        run: tail -n 60 ecosistema/.salida/logs/*.log

@@ -13,6 +13,7 @@ import {
   necesitaSeguimiento,
   Postulacion,
 } from './postulaciones/modelo';
+import { limpiarDireccion, postulacionRecibida, siguientePaso } from './ecosistema';
 import { PostulacionesService } from './postulaciones/postulaciones.service';
 
 registerLocaleData(localeEsCo);
@@ -44,6 +45,17 @@ export class App {
     enlace: ['', Validators.pattern(/^https?:\/\/\S+$/)],
     fechaPostulacion: [this.hoy, Validators.required],
   });
+
+  constructor() {
+    const recibida = postulacionRecibida(location.search);
+    if (recibida) {
+      this.formulario.patchValue({ ...recibida, enlace: recibida.enlace ?? '' });
+      this.mensaje.set({ tipo: 'ok', texto: 'Datos recibidos. Revísalos y pulsa Agregar.' });
+      limpiarDireccion();
+    }
+  }
+
+  protected readonly siguientePaso = (p: Postulacion) => siguientePaso(p);
 
   /** Postulaciones filtradas y agrupadas por etapa para pintar las columnas. */
   protected readonly columnas = computed(() => {

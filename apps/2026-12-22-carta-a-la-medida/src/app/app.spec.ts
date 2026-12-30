@@ -164,4 +164,31 @@ describe('App (carta a la medida)', () => {
     await pulsar('Copiar carta');
     await vi.waitFor(() => expect(estado()).toContain('No se pudo copiar'));
   });
+
+  describe('en el ecosistema', () => {
+    afterEach(() => history.replaceState(null, '', '/'));
+    const enlaceTablero = () =>
+      [...raiz.querySelectorAll('a')]
+        .find((a) => a.textContent!.trim() === 'Registrar en el tablero')
+        ?.getAttribute('href');
+
+    it('recibe empresa y cargo, y ofrece registrar la postulación', async () => {
+      history.replaceState(null, '', '/apps/carta/?empresa=Acme&cargo=QA');
+      await iniciar();
+      expect(campo('Empresa').value).toBe('Acme');
+      expect(location.search).toBe('');
+      expect(estado()).toContain('Pega el texto de la vacante');
+      expect(enlaceTablero()).toBe('/apps/tablero/?empresa=Acme&cargo=QA');
+
+      await escribir('Cargo', ' ');
+      expect(enlaceTablero()).toBeUndefined();
+    });
+
+    it('abierta sola no ofrece el tablero', async () => {
+      await iniciar();
+      await escribir('Empresa', 'Acme');
+      await escribir('Cargo', 'QA');
+      expect(enlaceTablero()).toBeUndefined();
+    });
+  });
 });

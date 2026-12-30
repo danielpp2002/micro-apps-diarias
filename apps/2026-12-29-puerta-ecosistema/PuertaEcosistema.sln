@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{CC8CD611-5699-43DC-9940-5DB9DBE5917E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PuertaEcosistema", "src\PuertaEcosistema\PuertaEcosistema.csproj", "{FBAF07CE-4089-4094-8B8C-A4161DE0FA73}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{F8693979-E6A9-4ACF-9370-94D92A51915B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PuertaEcosistema.Tests", "tests\PuertaEcosistema.Tests\PuertaEcosistema.Tests.csproj", "{EB81015B-F2BE-4912-A00F-28EBE9E4AE09}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FBAF07CE-4089-4094-8B8C-A4161DE0FA73}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FBAF07CE-4089-4094-8B8C-A4161DE0FA73}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FBAF07CE-4089-4094-8B8C-A4161DE0FA73}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FBAF07CE-4089-4094-8B8C-A4161DE0FA73}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EB81015B-F2BE-4912-A00F-28EBE9E4AE09}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EB81015B-F2BE-4912-A00F-28EBE9E4AE09}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EB81015B-F2BE-4912-A00F-28EBE9E4AE09}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EB81015B-F2BE-4912-A00F-28EBE9E4AE09}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{FBAF07CE-4089-4094-8B8C-A4161DE0FA73} = {CC8CD611-5699-43DC-9940-5DB9DBE5917E}
+		{EB81015B-F2BE-4912-A00F-28EBE9E4AE09} = {F8693979-E6A9-4ACF-9370-94D92A51915B}
+	EndGlobalSection
+EndGlobal

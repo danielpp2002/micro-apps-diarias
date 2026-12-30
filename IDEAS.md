@@ -23,6 +23,13 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 15 | 2026-12-28 | `2026-12-28-bdd-carta-a-la-medida` | QA: Cucumber 8 (Gherkin en español), Selenium 4, JUnit 6 (Java 17) | Pruebas de aceptación BDD de Carta a la medida con Page Object, un navegador por escenario en paralelo, reporte HTML y defectos abiertos escritos como escenarios que deben fallar |
 | 16 | 2026-12-29 | `2026-12-29-pruebas-inestables-api` | Java 17, Spring Boot 4, Spring Data JPA, H2, JUnit 5 | Historial de reportes JUnit XML que distingue pruebas inestables, rotas y sospechosas por commit, detecta las que se vuelven lentas y entrega el informe en Markdown |
 
+## Extras (no cuentan en la rotación ni en la numeración)
+
+| Fecha | Carpeta | Stack | Idea |
+|---|---|---|---|
+| 2026-12-29 | `2026-12-29-puerta-ecosistema` | .NET 8, YARP, xUnit | Puerta de entrada única a todas las apps. Recupera el 18 de diciembre |
+| 2026-12-29 | `2026-12-29-centro-ecosistema` | React 19, TypeScript, Vite, Vitest | Inicio del ecosistema con pendientes del día y consultas que combinan APIs. Recupera el 19 de diciembre |
+
 ## En cola (sugerencias, se pueden cambiar)
 
 - .NET 8 Minimal API: acortador de URLs con estadísticas de clics (xUnit)
@@ -36,7 +43,6 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - React: calendario de días hábiles de Colombia (festivos, conteo de días hábiles entre fechas para términos legales y entregas)
 - .NET: API de cálculo de retención en la fuente por salarios (procedimiento 1, UVT por año) con xUnit
 - QA: pruebas de accesibilidad y de componentes del comparador de ofertas con Playwright + axe en móvil
-- Angular: calculadora de liquidación final al renunciar o ser despedido que consuma las APIs de prestaciones e indemnización
 - QA: pruebas de carga con k6 sobre la API de indemnización con umbrales de latencia en CI
 - Java: API de recordatorios de vencimientos del vehículo (SOAT, técnico-mecánica, licencia) con avisos escalonados y tareas programadas (Spring Boot + JUnit)
 - QA: pruebas de mutación con PIT sobre las APIs de Java del repo, con umbral mínimo en CI y reporte de mutantes sobrevivientes
@@ -58,3 +64,5 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 2. Rotar el stack: Java → React → .NET → Angular → QA/automatización → repetir.
 3. Cada app: README en español, tests automatizados que pasen, decisiones de diseño explicadas.
 4. Antes de crear una nueva, revisar los issues con etiqueta `feedback` y atender al menos uno si hay abiertos.
+5. Toda app nueva entra al ecosistema: agregarla a `ecosistema/catalogo.json` (los tests de la puerta lo exigen), usar rutas relativas en las páginas de las APIs (`fetch('api/...')`) y comprobarlo con `node ecosistema/iniciar.mjs --solo <id> --verificar`.
+6. Preferir ideas que reciban o entreguen datos a otra app del ecosistema. El contrato está en `ecosistema/README.md`.

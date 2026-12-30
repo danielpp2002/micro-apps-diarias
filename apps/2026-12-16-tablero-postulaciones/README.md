@@ -31,7 +31,7 @@ Abre http://localhost:4200.
 npm test
 ```
 
-38 tests con Vitest (el runner por defecto de Angular 22) en jsdom:
+50 tests con Vitest (el runner por defecto de Angular 22) en jsdom:
 
 - `modelo.spec.ts`: reglas puras (días entre fechas, seguimiento, estadísticas, filtros, validación de datos importados).
 - `postulaciones.service.spec.ts`: el servicio con signals, persistencia, recuperación ante datos dañados, exportar e importar.

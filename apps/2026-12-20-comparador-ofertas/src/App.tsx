@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import './App.css';
+import { integrar, ofertaRecibida } from './ecosistema';
 import {
   MAX_OFERTAS,
   NOMBRES_CONTRATO,
@@ -32,7 +33,7 @@ function ofertaVacia(numero: number): Oferta {
   };
 }
 
-function cargarOfertas(): Oferta[] {
+function ofertasGuardadas(): Oferta[] | null {
   try {
     const guardado = localStorage.getItem(CLAVE_ALMACENAMIENTO);
     if (guardado) {
@@ -44,10 +45,29 @@ function cargarOfertas(): Oferta[] {
   } catch {
     // Datos dañados: se empieza de cero.
   }
-  return [
-    ofertaVacia(1),
-    { ...ofertaVacia(2), contrato: 'servicios', salario: 3_200_000, diasPresenciales: 0 },
-  ];
+  return null;
+}
+
+/** Lo guardado más la oferta que envíe otra app. Los ejemplos solo salen si no hay nada de eso. */
+function estadoInicial(): { ofertas: Oferta[]; aviso: string } {
+  const guardadas = ofertasGuardadas();
+  const recibida = ofertaRecibida(location.search);
+  if (recibida) {
+    const { ofertas, cabe } = integrar(guardadas ?? [], recibida, () => ofertaVacia(1));
+    return {
+      ofertas,
+      aviso: cabe
+        ? `Recibida la oferta de ${recibida.nombre}. Revisa el contrato, el salario y el transporte.`
+        : `No cabe la oferta de ${recibida.nombre}: quita una y vuelve a enviarla.`,
+    };
+  }
+  return {
+    ofertas: guardadas ?? [
+      ofertaVacia(1),
+      { ...ofertaVacia(2), contrato: 'servicios', salario: 3_200_000, diasPresenciales: 0 },
+    ],
+    aviso: '',
+  };
 }
 
 type CampoNumerico = 'salario' | 'diasPresenciales' | 'costoTransporteDia' | 'beneficios';
@@ -80,7 +100,13 @@ const FILAS: { titulo: string; valor: (r: ResultadoComparado) => string }[] = [
 ];
 
 export default function App() {
-  const [ofertas, setOfertas] = useState<Oferta[]>(cargarOfertas);
+  const [inicial] = useState(estadoInicial);
+  const [ofertas, setOfertas] = useState<Oferta[]>(inicial.ofertas);
+
+  // Ya integrada, la oferta se quita de la dirección para no repetirla al recargar.
+  useEffect(() => {
+    if (inicial.aviso) history.replaceState(history.state, '', location.pathname);
+  }, [inicial]);
 
   useEffect(() => {
     localStorage.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify(ofertas));
@@ -107,6 +133,8 @@ export default function App() {
         social, auxilio de transporte, prestaciones y lo que gastas yendo a la oficina. Valores de{' '}
         {PARAMETROS_2026.anio} (mínimo {formatoCOP(PARAMETROS_2026.smmlv)}).
       </p>
+
+      {inicial.aviso && <p className="aviso">{inicial.aviso}</p>}
 
       <div className="ofertas">
         {ofertas.map((o, indice) => {

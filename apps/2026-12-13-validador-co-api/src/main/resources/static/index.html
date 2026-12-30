@@ -33,7 +33,7 @@
       e.preventDefault();
       const tipo = document.getElementById('tipo').value;
       const valor = encodeURIComponent(document.getElementById('valor').value);
-      const res = await fetch(`/api/validar/${tipo}/${valor}`);
+      const res = await fetch(`api/validar/${tipo}/${valor}`);
       const json = await res.json();
       const out = document.getElementById('resultado');
       out.textContent = JSON.stringify(json, null, 2);

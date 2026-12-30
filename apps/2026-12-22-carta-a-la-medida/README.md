@@ -32,7 +32,7 @@ Abre http://localhost:4200.
 npm test
 ```
 
-80 tests con Vitest en jsdom:
+82 tests con Vitest en jsdom:
 
 - `habilidades.spec.ts`: reconocimiento de tecnologías y coherencia del catálogo.
 - `vacante.spec.ts`: obligatorio o deseable, años de experiencia y correo.
