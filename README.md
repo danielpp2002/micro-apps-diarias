@@ -39,6 +39,7 @@ node ecosistema/iniciar.mjs
 | 14 | [Repaso para entrevistas](apps/2026-12-27-repaso-entrevista) | Angular 22 · Signals · Router · Vitest | Practica preguntas técnicas en voz alta, marca los puntos clave que dijiste y sigue un plan de repaso que se ajusta a la fecha de tu entrevista |
 | 15 | [Pruebas BDD: Carta a la medida](apps/2026-12-28-bdd-carta-a-la-medida) | QA · Cucumber · Selenium · Java 17 · JUnit 6 | 53 pruebas de aceptación escritas en español y ejecutadas en Chrome, con reporte HTML, capturas al fallar y tres defectos encontrados y corregidos |
 | 16 | [Pruebas inestables API](apps/2026-12-29-pruebas-inestables-api) | Java 17 · Spring Boot · JPA · JUnit 5 | Guarda los reportes JUnit XML de cada ejecución y distingue pruebas inestables, rotas y cada vez más lentas, con la evidencia de cada una |
+| 17 | [Cambio de guardia](apps/2026-12-30-cambio-de-guardia) | React 19 · TypeScript · Vite · Vitest | Muestra con quién cambiar una guardia de soporte sin romper el descanso, mantiene los saldos al día y prepara el plan siguiente con la API de turnos |
 
 ## Retroalimentación
 

@@ -22,6 +22,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 14 | 2026-12-27 | `2026-12-27-repaso-entrevista` | Angular 22 (signals, zoneless, Router con carga diferida), Vitest | Repaso espaciado de preguntas de entrevista calificado por puntos clave, con plan diario ajustado a la fecha de la entrevista y lista de lo que se olvida |
 | 15 | 2026-12-28 | `2026-12-28-bdd-carta-a-la-medida` | QA: Cucumber 8 (Gherkin en español), Selenium 4, JUnit 6 (Java 17) | Pruebas de aceptación BDD de Carta a la medida con Page Object, un navegador por escenario en paralelo, reporte HTML y defectos abiertos escritos como escenarios que deben fallar |
 | 16 | 2026-12-29 | `2026-12-29-pruebas-inestables-api` | Java 17, Spring Boot 4, Spring Data JPA, H2, JUnit 5 | Historial de reportes JUnit XML que distingue pruebas inestables, rotas y sospechosas por commit, detecta las que se vuelven lentas y entrega el informe en Markdown |
+| 17 | 2026-12-30 | `2026-12-30-cambio-de-guardia` | React 19, TypeScript, Vite, Vitest + Testing Library | Cambios de guardia sobre el plan de la API de turnos: intercambios que respetan descanso y ausencias, ordenados por equilibrio, con saldos, mensaje para el equipo e iCalendar |
 
 ## Extras (no cuentan en la rotación ni en la numeración)
 
@@ -46,7 +47,6 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - QA: pruebas de carga con k6 sobre la API de indemnización con umbrales de latencia en CI
 - Java: API de recordatorios de vencimientos del vehículo (SOAT, técnico-mecánica, licencia) con avisos escalonados y tareas programadas (Spring Boot + JUnit)
 - QA: pruebas de mutación con PIT sobre las APIs de Java del repo, con umbral mínimo en CI y reporte de mutantes sobrevivientes
-- React: tablero de guardias que consuma la API de turnos de soporte, con cambios de turno entre compañeros y aviso si rompen el descanso
 - Java: simulador de reintentos con espera exponencial y circuit breaker contra un servicio inestable, con métricas (Spring Boot + JUnit)
 - QA: suite Playwright de Reunión justa con zona horaria del navegador emulada (timezoneId), descarga del .ics y verificación de días con cambio de hora
 - .NET: API que revisa archivos .ics y detecta cruces, reuniones fuera de jornada y horas semanales en reuniones (xUnit)
@@ -57,6 +57,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - QA: suite Selenium con patrón Screenplay del comparador de ofertas, en Chrome y Firefox
 - React: explorador de reportes JUnit XML en el navegador que compare dos ejecuciones y muestre qué se rompió, qué se arregló y qué cambió de duración
 - QA: pruebas de integración de la API de pruebas inestables con Testcontainers y PostgreSQL, incluidos envíos simultáneos con el mismo identificador
+- QA: suite Playwright de Cambio de guardia con la API simulada (page.route) y con la API real, para detectar cuándo dejan de coincidir
+- .NET: API que convierte las guardias exportadas en .ics en el pago de disponibilidad y recargos de cada persona, con tarifas configurables (xUnit)
 
 ## Reglas de rotación
 

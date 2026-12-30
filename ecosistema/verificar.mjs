@@ -61,6 +61,17 @@ export async function verificar(url, apps) {
       exigir(i.valor > 0, 'indemnización sin valor');
     });
   }
+  if (hay('turnos', 'guardias')) {
+    await revisar('Cambio de guardia: la API de turnos responde con lo que el tablero necesita', async () => {
+      const plan = await pedir('/apps/turnos/api/planes', {
+        equipo: 'Soporte', inicio: '2027-01-01', fin: '2027-01-04', horaCambio: '08:00', descansoDias: 1,
+        personas: ['Ana', 'Luis'].map((nombre) => ({ nombre, ausencias: [], saldoPrevio: 0, ultimaGuardia: null })),
+      });
+      exigir(plan.guardias.length === 4, 'el plan no trae un día por guardia');
+      const campos = ['fecha', 'tipo', 'festivo', 'puntos', 'persona'];
+      exigir(plan.guardias.every((g) => campos.every((c) => c in g)), `a las guardias les falta alguno de: ${campos.join(', ')}`);
+    });
+  }
   console.log(fallos === 0 ? 'Todo funciona en conjunto.' : `${fallos} comprobaciones fallaron.`);
   return fallos === 0;
 }
