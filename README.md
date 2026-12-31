@@ -40,6 +40,7 @@ node ecosistema/iniciar.mjs
 | 15 | [Pruebas BDD: Carta a la medida](apps/2026-12-28-bdd-carta-a-la-medida) | QA · Cucumber · Selenium · Java 17 · JUnit 6 | 53 pruebas de aceptación escritas en español y ejecutadas en Chrome, con reporte HTML, capturas al fallar y tres defectos encontrados y corregidos |
 | 16 | [Pruebas inestables API](apps/2026-12-29-pruebas-inestables-api) | Java 17 · Spring Boot · JPA · JUnit 5 | Guarda los reportes JUnit XML de cada ejecución y distingue pruebas inestables, rotas y cada vez más lentas, con la evidencia de cada una |
 | 17 | [Cambio de guardia](apps/2026-12-30-cambio-de-guardia) | React 19 · TypeScript · Vite · Vitest | Muestra con quién cambiar una guardia de soporte sin romper el descanso, mantiene los saldos al día y prepara el plan siguiente con la API de turnos |
+| 18 | [Pago de guardias API](apps/2026-12-31-pago-guardias-api) | .NET 8 · Minimal API · xUnit · iCalendar | Lee el calendario de guardias y calcula lo que se le paga a cada persona por disponibilidad y horas extra, con los recargos vigentes en cada fecha |
 
 ## Retroalimentación
 

@@ -23,6 +23,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 15 | 2026-12-28 | `2026-12-28-bdd-carta-a-la-medida` | QA: Cucumber 8 (Gherkin en español), Selenium 4, JUnit 6 (Java 17) | Pruebas de aceptación BDD de Carta a la medida con Page Object, un navegador por escenario en paralelo, reporte HTML y defectos abiertos escritos como escenarios que deben fallar |
 | 16 | 2026-12-29 | `2026-12-29-pruebas-inestables-api` | Java 17, Spring Boot 4, Spring Data JPA, H2, JUnit 5 | Historial de reportes JUnit XML que distingue pruebas inestables, rotas y sospechosas por commit, detecta las que se vuelven lentas y entrega el informe en Markdown |
 | 17 | 2026-12-30 | `2026-12-30-cambio-de-guardia` | React 19, TypeScript, Vite, Vitest + Testing Library | Cambios de guardia sobre el plan de la API de turnos: intercambios que respetan descanso y ausencias, ordenados por equilibrio, con saldos, mensaje para el equipo e iCalendar |
+| 18 | 2026-12-31 | `2026-12-31-pago-guardias-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Pago de guardias desde un `.ics`: disponibilidad por tipo de día y horas extra con recargos nocturno y dominical por vigencia, avisos de topes legales y CSV para nómina |
 
 ## Extras (no cuentan en la rotación ni en la numeración)
 
@@ -58,7 +59,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - React: explorador de reportes JUnit XML en el navegador que compare dos ejecuciones y muestre qué se rompió, qué se arregló y qué cambió de duración
 - QA: pruebas de integración de la API de pruebas inestables con Testcontainers y PostgreSQL, incluidos envíos simultáneos con el mismo identificador
 - QA: suite Playwright de Cambio de guardia con la API simulada (page.route) y con la API real, para detectar cuándo dejan de coincidir
-- .NET: API que convierte las guardias exportadas en .ics en el pago de disponibilidad y recargos de cada persona, con tarifas configurables (xUnit)
+- QA: pruebas basadas en propiedades (FsCheck) de Pago de guardias: partir el periodo en cualquier fecha no cambia las horas ni se pagan dos veces
+- Angular: bitácora de atenciones de una guardia con cronómetro, que entregue a Pago de guardias el tiempo atendido de cada persona
 
 ## Reglas de rotación
 

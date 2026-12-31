@@ -44,7 +44,7 @@ El recorrido de una búsqueda de empleo:
 
 Además, el Centro combina APIs: *¿Puedo sacar el carro?* usa Validador CO y pico y placa, y *¿Cuánto recibo si termina mi contrato?* suma prestaciones e indemnización.
 
-**Cambio de guardia** le pide el plan a la API de Turnos de soporte, permite intercambiar guardias y le devuelve los saldos para el plan siguiente.
+**Cambio de guardia** le pide el plan a la API de Turnos de soporte, permite intercambiar guardias y le devuelve los saldos para el plan siguiente. El `.ics` que exporta cualquiera de las dos lo recibe **Pago de guardias**, que calcula cuánto se le paga a cada persona.
 
 Las pruebas también se conectan. Con el ecosistema encendido, esto corre las pruebas de una app de Java y guarda el resultado en **Pruebas inestables**:
 

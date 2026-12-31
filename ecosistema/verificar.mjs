@@ -72,6 +72,20 @@ export async function verificar(url, apps) {
       exigir(plan.guardias.every((g) => campos.every((c) => c in g)), `a las guardias les falta alguno de: ${campos.join(', ')}`);
     });
   }
+  if (hay('turnos', 'pago-guardias')) {
+    await revisar('Pago de guardias: liquida el calendario que exporta la API de turnos', async () => {
+      const calendario = await pedir('/apps/turnos/api/planes/ical', {
+        equipo: 'Soporte', inicio: '2027-01-01', fin: '2027-01-04', horaCambio: '08:00', descansoDias: 1,
+        personas: ['Ana', 'Luis'].map((nombre) => ({ nombre, ausencias: [], saldoPrevio: 0, ultimaGuardia: null })),
+      });
+      const pago = await pedir('/apps/pago-guardias/api/pagos', {
+        calendario, tarifas: { habil: 1000, sabado: 1000, domingoFestivo: 1000 },
+      });
+      exigir(pago.eventosIgnorados.length === 0, `eventos sin leer: ${JSON.stringify(pago.eventosIgnorados)}`);
+      // Cuatro guardias de 24 horas menos las 9 de la jornada del lunes 4.
+      exigir(pago.total === 87_000, `se esperaban 87.000 y respondió ${pago.total}`);
+    });
+  }
   console.log(fallos === 0 ? 'Todo funciona en conjunto.' : `${fallos} comprobaciones fallaron.`);
   return fallos === 0;
 }

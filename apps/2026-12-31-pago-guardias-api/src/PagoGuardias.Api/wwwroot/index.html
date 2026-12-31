@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pago de guardias</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1f2933; line-height: 1.45; }
+    h1 { margin-bottom: .25rem; }
+    h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+    h3 { font-size: 1rem; margin: 1.5rem 0 .25rem; }
+    fieldset { border: 0; border-top: 1px solid #e4e7eb; margin: 1.25rem 0 0; padding: .75rem 0 0; }
+    legend { font-weight: 600; padding-right: .5rem; }
+    .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem 1rem; align-items: end; margin-bottom: .75rem; }
+    label { display: flex; flex-direction: column; font-size: .9rem; gap: .25rem; }
+    label.opcion { flex-direction: row; align-items: center; padding-bottom: .5rem; }
+    input, select, button { font: inherit; padding: .45rem; box-sizing: border-box; max-width: 100%; }
+    button { padding: .6rem 1rem; border-radius: 6px; border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; cursor: pointer; }
+    button.secundario { background: #fff; color: #1d4ed8; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #93b4fd; outline-offset: 1px; }
+    .botones { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+    .tabla { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .45rem .75rem .45rem 0; border-bottom: 1px solid #e4e7eb; vertical-align: top; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .error { color: #b91c1c; font-weight: 600; }
+    .nota { font-size: .9rem; color: #52606d; margin: .25rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Pago de guardias</h1>
+  <p>Sube el calendario de guardias del equipo y calcula cuánto se le paga a cada persona por estar disponible y por lo que atendió fuera de su jornada.</p>
+  <p class="nota">El archivo y los salarios se procesan en memoria y no se guardan. El ejemplo usa datos ficticios.</p>
+
+  <form id="formulario">
+    <div class="campos">
+      <label>Calendario .ics
+        <input type="file" id="archivo" accept=".ics,text/calendar">
+      </label>
+      <div><button type="button" class="secundario" id="ejemplo">Probar con un ejemplo</button></div>
+    </div>
+    <div id="estado" role="status"></div>
+
+    <div id="datos" hidden>
+      <fieldset>
+        <legend>Periodo de nómina</legend>
+        <div class="campos">
+          <label>Desde (opcional)<input type="date" id="desde"></label>
+          <label>Hasta (opcional)<input type="date" id="hasta"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Pago por hora disponible (COP)</legend>
+        <p class="nota">Lo define la empresa. Usa 0 si no paga la disponibilidad.</p>
+        <div class="campos">
+          <label>Día hábil<input type="number" id="habil" min="0" value="3000" required></label>
+          <label>Sábado<input type="number" id="sabado" min="0" value="4000" required></label>
+          <label>Domingo o festivo<input type="number" id="festivo" min="0" value="5000" required></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Jornada ordinaria, de lunes a viernes</legend>
+        <div class="campos">
+          <label>Entrada<input type="time" id="entrada" value="08:00" required></label>
+          <label>Salida<input type="time" id="salida" value="17:00" required></label>
+          <label class="opcion"><input type="checkbox" id="trabajaSabado"> También los sábados</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Salario mensual (COP)</legend>
+        <p class="nota">Solo hace falta para quien atendió algo.</p>
+        <div class="campos" id="salarios"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Tiempo atendido durante las guardias</legend>
+        <div id="atenciones"></div>
+        <button type="button" class="secundario" id="agregar">Agregar atención</button>
+      </fieldset>
+      <div class="botones">
+        <button type="submit">Calcular pago</button>
+        <button type="button" class="secundario" id="descargar" hidden>Descargar CSV para nómina</button>
+      </div>
+      <div id="error" role="alert"></div>
+    </div>
+  </form>
+  <div id="resultado"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const pesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+    const numero = v => v.toLocaleString('es-CO', { maximumFractionDigits: 2 });
+    const DIAS = { Habil: 'Día hábil', Sabado: 'Sábado', DomingoFestivo: 'Domingo o festivo' };
+    let calendario = '', personas = [], calculado = null;
+
+    // Todo se inserta con textContent: los títulos del calendario los escribe un tercero.
+    const crear = (etiqueta, texto, clase) => {
+      const e = document.createElement(etiqueta);
+      if (texto !== undefined) e.textContent = texto;
+      if (clase) e.className = clase;
+      return e;
+    };
+
+    const campo = (texto, tipo, clase, valor = '') => {
+      const etiqueta = crear('label', texto), entrada = crear('input', undefined, clase);
+      entrada.type = tipo;
+      entrada.value = valor;
+      etiqueta.append(entrada);
+      return etiqueta;
+    };
+
+    function tabla(encabezados, filas) {
+      const t = crear('table'), cabeza = crear('tr');
+      const clase = i => encabezados[i].startsWith('#') ? 'num' : '';
+      encabezados.forEach((h, i) => {
+        const th = crear('th', h.replace('#', ''), clase(i));
+        th.scope = 'col';
+        cabeza.append(th);
+      });
+      t.append(crear('thead'), crear('tbody'));
+      t.tHead.append(cabeza);
+      filas.forEach(f => {
+        const tr = crear('tr');
+        f.forEach((c, i) => tr.append(crear('td', c, clase(i))));
+        t.tBodies[0].append(tr);
+      });
+      const caja = crear('div', undefined, 'tabla');
+      caja.append(t);
+      return caja;
+    }
+
+    async function pedir(ruta, cuerpo) {
+      const r = await fetch(ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+      if (r.ok) return r;
+      const problema = await r.json().catch(() => ({}));
+      throw new Error(Object.values(problema.errors ?? {}).flat().join(' ') || 'No se pudo calcular. Revisa los datos e intenta de nuevo.');
+    }
+
+    function limpiarResultado() {
+      calculado = null;
+      $('descargar').hidden = true;
+      $('resultado').replaceChildren();
+      $('error').replaceChildren();
+    }
+
+    async function cargar(texto) {
+      limpiarResultado();
+      $('atenciones').replaceChildren();
+      try {
+        const c = await (await pedir('api/calendarios', { calendario: texto })).json();
+        if (!c.guardias.length) throw new Error(`No se encontraron guardias. ${c.ignorados[0]?.motivo ?? ''}`);
+        calendario = texto;
+        personas = c.personas;
+        $('salarios').replaceChildren(...personas.map(p => {
+          const etiqueta = campo(p, 'number', 'salario');
+          etiqueta.lastChild.min = 1;
+          return etiqueta;
+        }));
+        $('estado').replaceChildren(crear('p', `Se leyeron ${c.guardias.length} guardias de ${personas.length} personas.`
+          + (c.ignorados.length ? ` Eventos que no se tuvieron en cuenta: ${c.ignorados.length}.` : '')));
+        $('datos').hidden = false;
+        return true;
+      } catch (e) {
+        $('datos').hidden = true;
+        $('estado').replaceChildren(crear('p', e.message, 'error'));
+        return false;
+      }
+    }
+
+    function agregarAtencion(persona, inicio, fin) {
+      const fila = crear('div', undefined, 'campos atencion');
+      const etiqueta = crear('label', 'Persona'), lista = crear('select');
+      personas.forEach(p => lista.append(new Option(p, p, false, p === persona)));
+      etiqueta.append(lista);
+      const quitar = crear('button', 'Quitar', 'secundario');
+      quitar.type = 'button';
+      quitar.addEventListener('click', () => { fila.remove(); limpiarResultado(); $('agregar').focus(); });
+      const caja = crear('div');
+      caja.append(quitar);
+      fila.append(etiqueta, campo('Desde', 'datetime-local', 'inicio', inicio), campo('Hasta', 'datetime-local', 'fin', fin), caja);
+      fila.querySelectorAll('input').forEach(e => { e.required = true; });
+      $('atenciones').append(fila);
+      return lista;
+    }
+
+    function solicitud() {
+      return {
+        calendario,
+        desde: $('desde').value || null,
+        hasta: $('hasta').value || null,
+        tarifas: { habil: $('habil').valueAsNumber, sabado: $('sabado').valueAsNumber, domingoFestivo: $('festivo').valueAsNumber },
+        jornada: { inicio: $('entrada').value, fin: $('salida').value, incluyeSabado: $('trabajaSabado').checked },
+        personas: [...document.querySelectorAll('.salario')]
+          .map((e, i) => ({ nombre: personas[i], salarioMensual: e.valueAsNumber })).filter(p => p.salarioMensual),
+        atenciones: [...document.querySelectorAll('.atencion')].map(f => ({
+          persona: f.querySelector('select').value,
+          inicio: f.querySelector('.inicio').value || null,
+          fin: f.querySelector('.fin').value || null,
+        })),
+      };
+    }
+
+    function pintar(l) {
+      const partes = [crear('h2', `Total del equipo: ${pesos.format(l.total)}`)];
+      if (!l.personas.length) partes.push(crear('p', 'No hay guardias en ese periodo.'));
+      else partes.push(tabla(['Persona', '#Guardias', '#Disponibilidad', '#Horas extra', '#Total'],
+        l.personas.map(p => [p.persona, p.guardias, pesos.format(p.totalDisponibilidad), pesos.format(p.totalExtras), pesos.format(p.total)])));
+      l.personas.forEach(p => {
+        partes.push(crear('h3', p.persona));
+        p.avisos.forEach(a => partes.push(crear('p', a, 'nota')));
+        partes.push(tabla(['Concepto', '#Horas', '#Valor hora', '#Factor', '#Valor'], [
+          ...p.disponibilidad.map(d => [`Disponibilidad: ${DIAS[d.dia].toLowerCase()}`, numero(d.horas), pesos.format(d.valorHora), '', pesos.format(d.valor)]),
+          ...p.extras.map(e => [e.concepto, numero(e.horas), pesos.format(e.horaOrdinaria), numero(e.factor), pesos.format(e.valor)]),
+        ]));
+      });
+      if (l.eventosIgnorados.length) partes.push(crear('h3', 'Eventos que no se tuvieron en cuenta'),
+        tabla(['Evento', 'Motivo'], l.eventosIgnorados.map(e => [e.titulo, e.motivo])));
+      $('resultado').replaceChildren(...partes);
+    }
+
+    async function calcular() {
+      limpiarResultado();
+      const datos = solicitud();
+      try {
+        pintar(await (await pedir('api/pagos', datos)).json());
+        calculado = datos;
+        $('descargar').hidden = false;
+      } catch (e) {
+        $('error').replaceChildren(crear('p', e.message, 'error'));
+      }
+    }
+
+    $('formulario').addEventListener('submit', e => { e.preventDefault(); if (calendario) calcular(); });
+    // Si cambian los datos, el resultado de antes ya no corresponde.
+    $('datos').addEventListener('input', limpiarResultado);
+    $('agregar').addEventListener('click', () => { limpiarResultado(); agregarAtencion(personas[0]).focus(); });
+    $('archivo').addEventListener('change', async () => {
+      const archivo = $('archivo').files[0];
+      if (archivo) await cargar(await archivo.text());
+    });
+
+    $('ejemplo').addEventListener('click', async () => {
+      $('archivo').value = '';
+      if (!await cargar(await (await fetch('ejemplo.ics')).text())) return;
+      document.querySelectorAll('.salario').forEach((e, i) => { e.value = [4200000, 3150000, 5250000][i]; });
+      agregarAtencion('Ana', '2026-12-27T18:30', '2026-12-27T20:00');
+      agregarAtencion('Marta', '2026-12-28T22:00', '2026-12-29T01:00');
+      calcular();
+    });
+
+    $('descargar').addEventListener('click', async () => {
+      try {
+        const enlace = crear('a');
+        enlace.href = URL.createObjectURL(await (await pedir('api/pagos/csv', calculado)).blob());
+        enlace.download = 'pago-guardias.csv';
+        enlace.click();
+        URL.revokeObjectURL(enlace.href);
+      } catch (e) {
+        $('error').replaceChildren(crear('p', e.message, 'error'));
+      }
+    });
+  </script>
+</body>
+</html>
