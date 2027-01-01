@@ -1,0 +1,59 @@
+@if (!existe()) {
+  <h1>Esa atención ya no está</h1>
+  <p><a routerLink="/registro">Volver al registro</a></p>
+} @else {
+  <h1>{{ id() ? 'Corregir atención' : 'Agregar atención' }}</h1>
+  <form [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="filtros">
+      <label class="campo">
+        Empezó
+        <input
+          type="datetime-local"
+          formControlName="inicio"
+          [attr.aria-invalid]="error() ? true : null"
+          aria-describedby="error-tramo"
+        />
+      </label>
+      <label class="campo">
+        Terminó
+        <input
+          type="datetime-local"
+          formControlName="fin"
+          [attr.aria-invalid]="error() ? true : null"
+          aria-describedby="error-tramo"
+        />
+      </label>
+    </div>
+    <p class="error" id="error-tramo" role="alert">{{ error() }}</p>
+    <label class="campo">
+      Servicio
+      <input formControlName="servicio" list="servicios" maxlength="60" autocomplete="off" />
+    </label>
+    <label class="campo">
+      Motivo
+      <input formControlName="motivo" maxlength="140" autocomplete="off" />
+    </label>
+    <label class="campo">
+      Qué hiciste
+      <textarea formControlName="nota" rows="3" maxlength="1000"></textarea>
+    </label>
+    <fieldset>
+      <legend>Resultado</legend>
+      @for (r of resultados; track r.id) {
+        <label class="opcion">
+          <input type="radio" formControlName="resultado" [value]="r.id" />
+          {{ r.nombre }}
+        </label>
+      }
+    </fieldset>
+    <div class="acciones">
+      <button type="submit">Guardar atención</button>
+      <a routerLink="/registro">Cancelar</a>
+    </div>
+  </form>
+  <datalist id="servicios">
+    @for (s of bitacora.servicios(); track s) {
+      <option [value]="s"></option>
+    }
+  </datalist>
+}

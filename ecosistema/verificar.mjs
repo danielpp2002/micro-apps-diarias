@@ -1,5 +1,7 @@
 // Comprueba, a través de la puerta, que las apps encendidas funcionen en conjunto.
 
+import { readFileSync } from 'node:fs';
+
 /** @returns {Promise<boolean>} true si todo pasó */
 export async function verificar(url, apps) {
   let fallos = 0;
@@ -84,6 +86,21 @@ export async function verificar(url, apps) {
       exigir(pago.eventosIgnorados.length === 0, `eventos sin leer: ${JSON.stringify(pago.eventosIgnorados)}`);
       // Cuatro guardias de 24 horas menos las 9 de la jornada del lunes 4.
       exigir(pago.total === 87_000, `se esperaban 87.000 y respondió ${pago.total}`);
+    });
+  }
+  if (hay('bitacora', 'pago-guardias')) {
+    await revisar('Pago de guardias: cobra las atenciones que entrega la bitácora', async () => {
+      // Los tests de la bitácora comprueban que su descarga sea igual a este archivo.
+      const contrato = new URL('../apps/2027-01-01-bitacora-guardia/contrato/atenciones.json', import.meta.url);
+      const { atenciones } = JSON.parse(readFileSync(contrato, 'utf8'));
+      const calendario = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'SUMMARY:Guardia: Ana', 'DTSTART:20270101T130000Z',
+        'DTEND:20270102T130000Z', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const pago = await pedir('/apps/pago-guardias/api/pagos', {
+        calendario, atenciones, tarifas: { habil: 0, sabado: 0, domingoFestivo: 0 },
+        personas: [{ nombre: 'Ana', salarioMensual: 2_100_000 }],
+      });
+      // 1,5 horas nocturnas de un festivo: 10.000 la hora, más 75 % de extra nocturna y 90 % de festivo.
+      exigir(pago.total === 39_750, `se esperaban 39.750 y respondió ${pago.total}`);
     });
   }
   console.log(fallos === 0 ? 'Todo funciona en conjunto.' : `${fallos} comprobaciones fallaron.`);

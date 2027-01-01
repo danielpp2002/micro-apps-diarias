@@ -16,6 +16,7 @@ Completa el recorrido de las guardias: [Turnos de soporte](../2026-12-24-turnos-
 - **Horas extra** separadas en diurnas y nocturnas, y en días ordinarios y domingos o festivos, con festivos calculados.
 - **Corte de nómina**: con `desde` y `hasta`, una guardia que cruza el fin de mes se reparte entre los dos periodos.
 - **Avisos** para revisar: más de 2 horas extra en un día o 12 en una semana, guardias que se cruzan, o tiempo atendido fuera de una guardia.
+- **Atenciones desde archivo**: la página recibe los de [Bitácora de guardia](../2027-01-01-bitacora-guardia), uno por persona, y no repite las que ya están.
 - **Eventos ignorados**, cada uno con su motivo, para que ninguna guardia quede sin pagar en silencio.
 
 ### Reglas cargadas

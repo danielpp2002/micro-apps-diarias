@@ -74,7 +74,13 @@
       <fieldset>
         <legend>Tiempo atendido durante las guardias</legend>
         <div id="atenciones"></div>
-        <button type="button" class="secundario" id="agregar">Agregar atención</button>
+        <div class="campos">
+          <label>Archivos de Bitácora de guardia
+            <input type="file" id="bitacoras" accept=".json,application/json" multiple>
+          </label>
+          <div><button type="button" class="secundario" id="agregar">Agregar atención</button></div>
+        </div>
+        <div id="importadas" role="status"></div>
       </fieldset>
       <div class="botones">
         <button type="submit">Calcular pago</button>
@@ -145,6 +151,7 @@
     async function cargar(texto) {
       limpiarResultado();
       $('atenciones').replaceChildren();
+      $('importadas').replaceChildren();
       try {
         const c = await (await pedir('api/calendarios', { calendario: texto })).json();
         if (!c.guardias.length) throw new Error(`No se encontraron guardias. ${c.ignorados[0]?.motivo ?? ''}`);
@@ -182,6 +189,43 @@
       return lista;
     }
 
+    const leerAtenciones = () => [...document.querySelectorAll('.atencion')].map(f => ({
+      persona: f.querySelector('select').value,
+      inicio: f.querySelector('.inicio').value || null,
+      fin: f.querySelector('.fin').value || null,
+    }));
+
+    /** Cada persona entrega su archivo: se suman, sin repetir las que ya están. */
+    async function importar(archivos) {
+      limpiarResultado();
+      const avisos = [], ausentes = new Set();
+      let nuevas = 0, repetidas = 0;
+      const clave = a => `${a.persona}|${a.inicio}|${a.fin}`;
+      const yaEstan = new Set(leerAtenciones().map(clave));
+      const esFecha = v => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v);
+      for (const archivo of archivos) {
+        let lista;
+        try {
+          lista = JSON.parse(await archivo.text()).atenciones;
+          if (!lista.every(a => typeof a.persona === 'string' && esFecha(a.inicio) && esFecha(a.fin))) throw new Error();
+        } catch {
+          avisos.push(`${archivo.name} no es un archivo de Bitácora de guardia.`);
+          continue;
+        }
+        for (const a of lista) {
+          const persona = personas.find(p => p.toLowerCase() === a.persona.normalize().trim().toLowerCase());
+          if (!persona) { ausentes.add(a.persona); continue; }
+          if (yaEstan.has(clave({ ...a, persona }))) { repetidas++; continue; }
+          yaEstan.add(clave({ ...a, persona }));
+          agregarAtencion(persona, a.inicio, a.fin);
+          nuevas++;
+        }
+      }
+      if (nuevas || repetidas) avisos.unshift(`Atenciones agregadas: ${nuevas}.` + (repetidas ? ` Ya estaban: ${repetidas}.` : ''));
+      if (ausentes.size) avisos.push(`No están en el calendario y no se agregaron: ${[...ausentes].join(', ')}.`);
+      $('importadas').replaceChildren(...avisos.map(a => crear('p', a, 'nota')));
+    }
+
     function solicitud() {
       return {
         calendario,
@@ -191,11 +235,7 @@
         jornada: { inicio: $('entrada').value, fin: $('salida').value, incluyeSabado: $('trabajaSabado').checked },
         personas: [...document.querySelectorAll('.salario')]
           .map((e, i) => ({ nombre: personas[i], salarioMensual: e.valueAsNumber })).filter(p => p.salarioMensual),
-        atenciones: [...document.querySelectorAll('.atencion')].map(f => ({
-          persona: f.querySelector('select').value,
-          inicio: f.querySelector('.inicio').value || null,
-          fin: f.querySelector('.fin').value || null,
-        })),
+        atenciones: leerAtenciones(),
       };
     }
 
@@ -236,6 +276,11 @@
     $('archivo').addEventListener('change', async () => {
       const archivo = $('archivo').files[0];
       if (archivo) await cargar(await archivo.text());
+    });
+
+    $('bitacoras').addEventListener('change', async () => {
+      await importar([...$('bitacoras').files]);
+      $('bitacoras').value = ''; // Permite volver a elegir el mismo archivo ya corregido.
     });
 
     $('ejemplo').addEventListener('click', async () => {

@@ -1,0 +1,115 @@
+<p class="estado" role="status">{{ mensaje() }}</p>
+
+@if (bitacora.enCurso(); as curso) {
+  <h1>Atención en curso</h1>
+  <p class="cronometro" role="timer" aria-label="Tiempo transcurrido">{{ tiempo() }}</p>
+  <p class="nota">Empezó el {{ cuando(curso.inicio) }}. Sigue contando aunque cierres la página.</p>
+  @if (olvidada()) {
+    <p class="alerta">
+      Lleva más de 4 horas. Si ya terminó, usa <strong>Terminó a otra hora</strong>.
+    </p>
+  }
+
+  <form (submit)="$event.preventDefault(); terminar()">
+    <label class="campo">
+      Servicio
+      <input
+        name="servicio"
+        list="servicios"
+        maxlength="60"
+        autocomplete="off"
+        placeholder="Pagos, correo, base de datos…"
+        [value]="curso.servicio"
+        (input)="bitacora.anotar({ servicio: $any($event.target).value })"
+      />
+    </label>
+    <label class="campo">
+      Motivo
+      <input
+        name="motivo"
+        maxlength="140"
+        autocomplete="off"
+        placeholder="Qué falló o qué pidieron"
+        [value]="curso.motivo"
+        (input)="bitacora.anotar({ motivo: $any($event.target).value })"
+      />
+    </label>
+    <label class="campo">
+      Qué hiciste
+      <textarea
+        name="nota"
+        rows="3"
+        maxlength="1000"
+        [value]="curso.nota"
+        (input)="bitacora.anotar({ nota: $any($event.target).value })"
+      ></textarea>
+    </label>
+    <fieldset>
+      <legend>Resultado</legend>
+      @for (r of resultados; track r.id) {
+        <label class="opcion">
+          <input
+            type="radio"
+            name="resultado"
+            [value]="r.id"
+            [checked]="curso.resultado === r.id"
+            (change)="elegir(r.id)"
+          />
+          {{ r.nombre }}
+        </label>
+      }
+    </fieldset>
+    <p class="nota">Puedes terminar sin llenar nada y completarlo después.</p>
+
+    @if (otraHora()) {
+      <label class="campo">
+        Terminó a las
+        <input
+          type="datetime-local"
+          name="fin"
+          [value]="finEscrito()"
+          (input)="finEscrito.set($any($event.target).value)"
+          [attr.aria-invalid]="error() ? true : null"
+          aria-describedby="error-fin"
+        />
+      </label>
+    }
+    <p class="error" id="error-fin" role="alert">{{ error() }}</p>
+    <div class="acciones">
+      <button type="submit">Terminar atención</button>
+      @if (!otraHora()) {
+        <button type="button" class="secundario" (click)="mostrarOtraHora()">
+          Terminó a otra hora
+        </button>
+      }
+      <button type="button" class="enlace" (click)="descartar()">Descartar</button>
+    </div>
+  </form>
+  <datalist id="servicios">
+    @for (s of bitacora.servicios(); track s) {
+      <option [value]="s"></option>
+    }
+  </datalist>
+} @else {
+  <h1>¿Te llamaron?</h1>
+  <p>Empieza a contar con un toque. Los detalles pueden esperar.</p>
+  <button type="button" class="grande" (click)="empezar()">Empezar atención</button>
+
+  @if (bitacora.porCompletar().length > 0) {
+    <section>
+      <h2>Te falta completar</h2>
+      <ul class="lista">
+        @for (a of bitacora.porCompletar(); track a.id) {
+          <li class="encabezado">
+            <span>{{ cuando(a.inicio) }}{{ a.motivo ? ' · ' + a.motivo : '' }}</span>
+            <a
+              [routerLink]="['/registro', a.id]"
+              [attr.aria-label]="'Completar: ' + cuando(a.inicio)"
+              >Completar</a
+            >
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

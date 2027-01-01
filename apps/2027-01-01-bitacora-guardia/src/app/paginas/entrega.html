@@ -1,0 +1,125 @@
+<h1>Entregar la guardia</h1>
+<div class="filtros">
+  <label class="campo">
+    Desde
+    <input
+      type="date"
+      [value]="periodo().desde"
+      (change)="cambiarPeriodo({ desde: $any($event.target).value })"
+    />
+  </label>
+  <label class="campo">
+    Hasta
+    <input
+      type="date"
+      [value]="periodo().hasta"
+      (change)="cambiarPeriodo({ hasta: $any($event.target).value })"
+    />
+  </label>
+</div>
+<p class="error" role="alert">{{ errorPeriodo() }}</p>
+<label class="campo">
+  Tu nombre, como aparece en el calendario de guardias
+  <input
+    maxlength="60"
+    autocomplete="name"
+    [value]="bitacora.nombre()"
+    (change)="bitacora.ponerNombre($any($event.target).value)"
+  />
+</label>
+<p class="estado" role="status">{{ mensaje() }}</p>
+
+@if (!errorPeriodo()) {
+  @if (atenciones().length === 0) {
+    <p>No hay atenciones en esas fechas.</p>
+  } @else {
+    <dl class="cifras">
+      <div>
+        <dt>Atenciones</dt>
+        <dd data-testid="atenciones">{{ resumen().atenciones }}</dd>
+      </div>
+      <div>
+        <dt>Tiempo</dt>
+        <dd data-testid="tiempo">{{ duracion(resumen().tiempo) }}</dd>
+      </div>
+      <div>
+        <dt>Noches interrumpidas</dt>
+        <dd data-testid="noches">{{ resumen().noches }}</dd>
+      </div>
+      <div>
+        <dt>Falsas alarmas</dt>
+        <dd data-testid="falsas">{{ resumen().falsasAlarmas }}</dd>
+      </div>
+    </dl>
+    <p class="nota">
+      Una noche cuenta si te llamaron entre las 22:00 y las 6:00. Las atenciones que cruzan el
+      inicio o el final del periodo se incluyen completas.
+    </p>
+
+    <section>
+      <h2>Qué servicio te quita más sueño</h2>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Servicio</th>
+              <th scope="col" class="valor">Atenciones</th>
+              <th scope="col" class="valor">Tiempo</th>
+              <th scope="col" class="valor">Noches</th>
+              <th scope="col" class="valor">Falsas alarmas</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of resumen().servicios; track s.servicio) {
+              <tr>
+                <th scope="row">{{ s.servicio }}</th>
+                <td class="valor">{{ s.atenciones }}</td>
+                <td class="valor">{{ duracion(s.tiempo) }}</td>
+                <td class="valor">{{ s.noches }}</td>
+                <td class="valor">{{ s.falsasAlarmas }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Nota para quien sigue</h2>
+      <textarea
+        #area
+        class="entrega"
+        readonly
+        rows="12"
+        aria-label="Nota de entrega en Markdown"
+        [value]="nota()"
+      ></textarea>
+      <button type="button" (click)="copiar(area)">Copiar nota</button>
+    </section>
+
+    <section>
+      <h2>Archivo para nómina</h2>
+      <p>
+        Lleva solo tu nombre y las horas de
+        {{ plural(atenciones().length, 'atención', 'atenciones') }}, sin motivos ni notas. Lo recibe
+        @if (pago) {
+          <a [href]="pago">Pago de guardias</a>.
+        } @else {
+          Pago de guardias.
+        }
+      </p>
+      @if (!bitacora.nombre()) {
+        <p class="nota" id="falta-nombre">Escribe tu nombre arriba para descargarlo.</p>
+      }
+      <button
+        type="button"
+        class="secundario"
+        [disabled]="!bitacora.nombre()"
+        [attr.aria-describedby]="bitacora.nombre() ? null : 'falta-nombre'"
+        (click)="descargar()"
+      >
+        Descargar archivo
+      </button>
+    </section>
+  }
+}

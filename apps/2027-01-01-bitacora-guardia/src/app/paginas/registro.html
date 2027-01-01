@@ -1,0 +1,41 @@
+<div class="encabezado">
+  <h1>Registro</h1>
+  <a class="boton" routerLink="/registro/nueva">Agregar a mano</a>
+</div>
+
+@for (dia of dias(); track dia.fecha) {
+  <section>
+    <h2>{{ diaLegible(dia.fecha) }}</h2>
+    <ul class="lista">
+      @for (a of dia.atenciones; track a.id) {
+        <li>
+          <strong>{{ titulo(a) }}</strong>
+          <p class="nota">
+            {{ horaDe(a.inicio) }} a {{ horaDe(a.fin) }} · {{ duracion(a.fin - a.inicio) }} ·
+            {{ nombreResultado(a.resultado) }}
+          </p>
+          @if (a.nota) {
+            <p class="apunte">{{ a.nota }}</p>
+          }
+          <div class="acciones">
+            <a
+              [routerLink]="['/registro', a.id]"
+              [attr.aria-label]="'Corregir: ' + titulo(a) + ', ' + horaDe(a.inicio)"
+              >Corregir</a
+            >
+            <button
+              type="button"
+              class="enlace"
+              [attr.aria-label]="'Borrar: ' + titulo(a) + ', ' + horaDe(a.inicio)"
+              (click)="borrar(a)"
+            >
+              Borrar
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+} @empty {
+  <p>Aún no hay atenciones. Empieza una cuando te llamen, o agrega a mano una que ya pasó.</p>
+}

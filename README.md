@@ -41,6 +41,7 @@ node ecosistema/iniciar.mjs
 | 16 | [Pruebas inestables API](apps/2026-12-29-pruebas-inestables-api) | Java 17 · Spring Boot · JPA · JUnit 5 | Guarda los reportes JUnit XML de cada ejecución y distingue pruebas inestables, rotas y cada vez más lentas, con la evidencia de cada una |
 | 17 | [Cambio de guardia](apps/2026-12-30-cambio-de-guardia) | React 19 · TypeScript · Vite · Vitest | Muestra con quién cambiar una guardia de soporte sin romper el descanso, mantiene los saldos al día y prepara el plan siguiente con la API de turnos |
 | 18 | [Pago de guardias API](apps/2026-12-31-pago-guardias-api) | .NET 8 · Minimal API · xUnit · iCalendar | Lee el calendario de guardias y calcula lo que se le paga a cada persona por disponibilidad y horas extra, con los recargos vigentes en cada fecha |
+| 19 | [Bitácora de guardia](apps/2027-01-01-bitacora-guardia) | Angular 22 · Signals · Router · Vitest | Cronometra con un toque lo que atiendes en una guardia y deja listas la nota para quien sigue y las horas para nómina |
 
 ## Retroalimentación
 

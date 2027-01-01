@@ -24,6 +24,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 16 | 2026-12-29 | `2026-12-29-pruebas-inestables-api` | Java 17, Spring Boot 4, Spring Data JPA, H2, JUnit 5 | Historial de reportes JUnit XML que distingue pruebas inestables, rotas y sospechosas por commit, detecta las que se vuelven lentas y entrega el informe en Markdown |
 | 17 | 2026-12-30 | `2026-12-30-cambio-de-guardia` | React 19, TypeScript, Vite, Vitest + Testing Library | Cambios de guardia sobre el plan de la API de turnos: intercambios que respetan descanso y ausencias, ordenados por equilibrio, con saldos, mensaje para el equipo e iCalendar |
 | 18 | 2026-12-31 | `2026-12-31-pago-guardias-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Pago de guardias desde un `.ics`: disponibilidad por tipo de día y horas extra con recargos nocturno y dominical por vigencia, avisos de topes legales y CSV para nómina |
+| 19 | 2027-01-01 | `2027-01-01-bitacora-guardia` | Angular 22 (signals, zoneless, Router con carga diferida), Vitest | Cronómetro de atenciones durante una guardia, con nota de entrega en Markdown, servicios que más interrumpen la noche y archivo de horas para Pago de guardias |
 
 ## Extras (no cuentan en la rotación ni en la numeración)
 
@@ -60,7 +61,8 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - QA: pruebas de integración de la API de pruebas inestables con Testcontainers y PostgreSQL, incluidos envíos simultáneos con el mismo identificador
 - QA: suite Playwright de Cambio de guardia con la API simulada (page.route) y con la API real, para detectar cuándo dejan de coincidir
 - QA: pruebas basadas en propiedades (FsCheck) de Pago de guardias: partir el periodo en cualquier fecha no cambia las horas ni se pagan dos veces
-- Angular: bitácora de atenciones de una guardia con cronómetro, que entregue a Pago de guardias el tiempo atendido de cada persona
+- QA: recorrido Playwright de las guardias completo (plan, cambio, bitácora y pago) sobre el ecosistema encendido, con reloj simulado
+- Java: API que recibe alertas de monitoreo, agrupa las repetidas y aprende de las falsas alarmas de la Bitácora de guardia para decidir cuáles pueden esperar a la mañana
 
 ## Reglas de rotación
 
