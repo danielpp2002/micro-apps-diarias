@@ -8,7 +8,14 @@ const montar = (ahora = '2026-12-30T10:00:00-05:00') => {
   render(<App ahora={() => Date.parse(ahora)} />);
   return userEvent.setup();
 };
-const dia = (nombre: RegExp) => screen.getByRole('button', { name: nombre });
+/** Por su contenido: jsdom no aplica el CSS y al calcular el nombre junta las palabras. El nombre real lo prueba e2e-guardias. */
+const dia = (nombre: RegExp) => {
+  const lista = screen.getByRole('region', { name: 'Guardias' });
+  const [boton, ...otros] = within(lista).getAllByRole('button').filter((b) => nombre.test(b.textContent!.replace('⇄ ', '')));
+  expect(boton, `día ${nombre}`).toBeDefined();
+  expect(otros).toHaveLength(0);
+  return boton!;
+};
 const fila = (persona: string) => within(screen.getByRole('row', { name: new RegExp(`^${persona}`) }));
 const responder = (cuerpo: unknown, status = 200) =>
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(cuerpo), { status }));
@@ -20,29 +27,29 @@ afterEach(() => vi.restoreAllMocks());
 describe('Calendario', () => {
   it('abre con un plan de ejemplo y describe cada día', () => {
     montar();
-    expect(dia(/^viernes 1 de enero, Año Nuevo, Marta, 3 puntos$/)).toBeInTheDocument();
+    expect(dia(/^viernes 1 de ene, Marta, Año Nuevo, 3 puntos$/)).toBeInTheDocument();
     expect(localStorage.getItem(CLAVE)).toBeNull();
   });
 
   it('dice quién está de guardia, contando la hora de cambio', () => {
     montar('2027-01-10T07:30:00-05:00');
     expect(screen.getByText(/De guardia ahora/)).toHaveTextContent('Ana');
-    expect(dia(/sábado 9 de enero.*en curso/)).toBeInTheDocument();
+    expect(dia(/sábado 9 de ene.*en curso/)).toBeInTheDocument();
   });
 });
 
 describe('Cambiar una guardia', () => {
   it('intercambia, actualiza el calendario y arma el mensaje', async () => {
     const user = montar();
-    await user.click(dia(/^domingo 10 de enero/));
+    await user.click(dia(/^domingo 10 de ene/));
     expect(screen.getByRole('heading', { name: 'Luis no puede el domingo 10 de enero' })).toHaveFocus();
 
     const primera = screen.getAllByRole('button', { name: /, por su / })[0]!;
     const [, recibe, otra] = /^(\w+), por su (.+ de enero)/.exec(primera.textContent!)!;
     await user.click(primera);
 
-    expect(dia(new RegExp(`^domingo 10 de enero, ${recibe}, .*cambiada`))).toBeInTheDocument();
-    expect(dia(new RegExp(`^${otra}.*, Luis, .*cambiada`))).toBeInTheDocument();
+    expect(dia(new RegExp(`^domingo 10 de ene, ${recibe}, .*cambiada`))).toBeInTheDocument();
+    expect(dia(new RegExp(`^${otra!.replace('enero', 'ene')}.*, Luis, .*cambiada`))).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Listo');
     expect(screen.getByRole('status')).toHaveFocus();
     expect(screen.getByLabelText('Mensaje para el equipo')).toHaveValue(
@@ -52,14 +59,14 @@ describe('Cambiar una guardia', () => {
 
   it('explica por qué alguien no puede tomarla', async () => {
     const user = montar();
-    await user.click(dia(/^domingo 3 de enero/));
+    await user.click(dia(/^domingo 3 de ene/));
     expect(screen.getByText('Ana no está ese día (vacaciones).')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Ana/ })).not.toBeInTheDocument();
   });
 
   it('muestra el resto de intercambios solo si se piden', async () => {
     const user = montar();
-    await user.click(dia(/^martes 19 de enero/));
+    await user.click(dia(/^martes 19 de ene/));
     expect(screen.getAllByRole('button', { name: /, por su / })).toHaveLength(4);
     await user.click(screen.getByRole('button', { name: /^Ver los \d+ intercambios/ }));
     expect(screen.getAllByRole('button', { name: /, por su / }).length).toBeGreaterThan(4);
@@ -68,7 +75,7 @@ describe('Cambiar una guardia', () => {
   it('al tomar una guardia sin devolver otra, el saldo cambia y se puede deshacer', async () => {
     const user = montar();
     expect(fila('Luis').getAllByText('+0,9')).toHaveLength(2);
-    await user.click(dia(/^domingo 31 de enero/));
+    await user.click(dia(/^domingo 31 de ene/));
     const seccion = screen.getByRole('heading', { name: 'O que la tome, sin devolver otra' }).nextElementSibling;
     await user.click(within(seccion as HTMLElement).getByRole('button', { name: /^Ana/ }));
     expect(fila('Luis').getByText('-2,1')).toBeInTheDocument();
@@ -81,11 +88,11 @@ describe('Cambiar una guardia', () => {
 
   it('recuerda los cambios al volver', async () => {
     const user = montar();
-    await user.click(dia(/^martes 12 de enero/));
+    await user.click(dia(/^martes 12 de ene/));
     await user.click(screen.getAllByRole('button', { name: /, por su / })[0]!);
     cleanup();
     montar();
-    expect(dia(/^martes 12 de enero.*cambiada/)).toBeInTheDocument();
+    expect(dia(/^martes 12 de ene.*cambiada/)).toBeInTheDocument();
   });
 
   it.each([
@@ -99,7 +106,7 @@ describe('Cambiar una guardia', () => {
   ])('con %s guardado, vuelve al ejemplo', (_, guardado) => {
     localStorage.setItem(CLAVE, guardado);
     montar();
-    expect(dia(/^viernes 1 de enero, Año Nuevo, Marta, 3 puntos$/)).toBeInTheDocument();
+    expect(dia(/^viernes 1 de ene, Marta, Año Nuevo, 3 puntos$/)).toBeInTheDocument();
   });
 });
 
@@ -125,7 +132,7 @@ describe('Hacer otro plan', () => {
     expect(cuerpo.inicio).toBe('2027-02-01');
     expect(cuerpo.personas[1]).toEqual({ nombre: 'Luis', ausencias: [], saldoPrevio: 0.9, ultimaGuardia: '2027-01-31' });
 
-    await user.click(dia(/^martes 2 de febrero, sin cubrir/));
+    await user.click(dia(/^martes 2 de feb, Sin cubrir/));
     expect(screen.getByRole('heading', { name: 'Cubrir el martes 2 de febrero' })).toBeInTheDocument();
   });
 
@@ -156,7 +163,7 @@ describe('Hacer otro plan', () => {
     await abrirFormulario(user);
     await user.click(screen.getByRole('button', { name: 'Planificar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(texto);
-    expect(dia(/^viernes 1 de enero, Año Nuevo, Marta/)).toBeInTheDocument();
+    expect(dia(/^viernes 1 de ene, Marta, Año Nuevo/)).toBeInTheDocument();
   });
 
   it('avisa si no hay conexión', async () => {

@@ -20,6 +20,7 @@
     {"id": "inestables", "nombre": "Pruebas inestables", "carpeta": "2026-12-29-pruebas-inestables-api", "tipo": "api", "grupo": "calidad", "tecnologia": "Java 17 · Spring Boot", "descripcion": "Historial de pruebas: inestables, rotas y más lentas", "compilacion": "maven", "puerto": 5204},
     {"id": "e2e-tablero", "nombre": "Pruebas E2E del tablero", "carpeta": "2026-12-17-e2e-tablero-postulaciones", "tipo": "pruebas", "grupo": "calidad", "tecnologia": "Playwright", "descripcion": "Pruebas de extremo a extremo del tablero", "compilacion": "ninguna"},
     {"id": "pruebas-pico-placa", "nombre": "Pruebas de la API de pico y placa", "carpeta": "2026-12-23-pruebas-api-pico-placa", "tipo": "pruebas", "grupo": "calidad", "tecnologia": "RestAssured", "descripcion": "Pruebas de caja negra de la API de pico y placa", "compilacion": "ninguna"},
-    {"id": "bdd-carta", "nombre": "Pruebas BDD de la carta", "carpeta": "2026-12-28-bdd-carta-a-la-medida", "tipo": "pruebas", "grupo": "calidad", "tecnologia": "Cucumber · Selenium", "descripcion": "Pruebas de aceptación de Carta a la medida", "compilacion": "ninguna"}
+    {"id": "bdd-carta", "nombre": "Pruebas BDD de la carta", "carpeta": "2026-12-28-bdd-carta-a-la-medida", "tipo": "pruebas", "grupo": "calidad", "tecnologia": "Cucumber · Selenium", "descripcion": "Pruebas de aceptación de Carta a la medida", "compilacion": "ninguna"},
+    {"id": "e2e-guardias", "nombre": "Recorrido de las guardias", "carpeta": "2027-01-02-e2e-guardias", "tipo": "pruebas", "grupo": "calidad", "tecnologia": "Playwright", "descripcion": "Del plan de guardias al pago, con las cuatro apps encendidas", "compilacion": "ninguna"}
   ]
 }

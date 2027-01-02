@@ -1,0 +1,23 @@
+{
+  "name": "e2e-guardias",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Recorrido de extremo a extremo de las cuatro apps de guardias, encendidas de verdad.",
+  "scripts": {
+    "preparar": "node ../../ecosistema/iniciar.mjs --solo turnos,guardias,bitacora,pago-guardias --compilar",
+    "lint": "tsc --noEmit",
+    "test": "npm run lint && npm run preparar && playwright test",
+    "test:ui": "playwright test --ui",
+    "reporte": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.0"
+  },
+  "overrides": {
+    "playwright-core": "$@playwright/test"
+  }
+}

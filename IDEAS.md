@@ -25,6 +25,7 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 | 17 | 2026-12-30 | `2026-12-30-cambio-de-guardia` | React 19, TypeScript, Vite, Vitest + Testing Library | Cambios de guardia sobre el plan de la API de turnos: intercambios que respetan descanso y ausencias, ordenados por equilibrio, con saldos, mensaje para el equipo e iCalendar |
 | 18 | 2026-12-31 | `2026-12-31-pago-guardias-api` | .NET 8 Minimal API, xUnit, WebApplicationFactory | Pago de guardias desde un `.ics`: disponibilidad por tipo de día y horas extra con recargos nocturno y dominical por vigencia, avisos de topes legales y CSV para nómina |
 | 19 | 2027-01-01 | `2027-01-01-bitacora-guardia` | Angular 22 (signals, zoneless, Router con carga diferida), Vitest | Cronómetro de atenciones durante una guardia, con nota de entrega en Markdown, servicios que más interrumpen la noche y archivo de horas para Pago de guardias |
+| 20 | 2027-01-02 | `2027-01-02-e2e-guardias` | QA: Playwright + TypeScript, axe-core | Recorrido de las guardias sobre las apps reales de Java, React, Angular y .NET: del plan al pago, con un navegador por persona, reloj simulado y cuentas hechas a mano |
 
 ## Extras (no cuentan en la rotación ni en la numeración)
 
@@ -61,8 +62,9 @@ Lista de micro apps ya construidas e ideas en cola. La tarea diaria lee este arc
 - QA: pruebas de integración de la API de pruebas inestables con Testcontainers y PostgreSQL, incluidos envíos simultáneos con el mismo identificador
 - QA: suite Playwright de Cambio de guardia con la API simulada (page.route) y con la API real, para detectar cuándo dejan de coincidir
 - QA: pruebas basadas en propiedades (FsCheck) de Pago de guardias: partir el periodo en cualquier fecha no cambia las horas ni se pagan dos veces
-- QA: recorrido Playwright de las guardias completo (plan, cambio, bitácora y pago) sobre el ecosistema encendido, con reloj simulado
 - Java: API que recibe alertas de monitoreo, agrupa las repetidas y aprende de las falsas alarmas de la Bitácora de guardia para decidir cuáles pueden esperar a la mañana
+- QA: pruebas de resiliencia del ecosistema que apagan una API a mitad de un recorrido y comprueban qué ve la persona y que no se pierdan datos
+- React: simulador de presupuesto de guardias que compare esquemas de turnos y tarifas usando Turnos de soporte y Pago de guardias
 
 ## Reglas de rotación
 

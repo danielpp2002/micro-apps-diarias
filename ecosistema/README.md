@@ -48,6 +48,8 @@ Además, el Centro combina APIs: *¿Puedo sacar el carro?* usa Validador CO y pi
 
 **Bitácora de guardia** cronometra lo que atiende cada uno durante su turno y entrega un archivo con las horas, que **Pago de guardias** suma como horas extra. Es un archivo y no un enlace porque cada persona lleva la suya en su propio celular.
 
+El [recorrido de las guardias](../apps/2027-01-02-e2e-guardias) prueba esas cuatro apps juntas, del plan al pago.
+
 Las pruebas también se conectan. Con el ecosistema encendido, esto corre las pruebas de una app de Java y guarda el resultado en **Pruebas inestables**:
 
 ```bash

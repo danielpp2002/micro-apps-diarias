@@ -13,10 +13,10 @@ header .turno { color: inherit; font-size: 1.05rem; }
 .semana, .dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .semana { font-size: 0.8rem; font-weight: 600; color: #4a5064; margin-bottom: 4px; }
 .dias { list-style: none; margin: 0; padding: 0; }
-.dia { width: 100%; height: 100%; min-height: 84px; display: flex; flex-direction: column; gap: 2px; padding: 0.45rem 0.5rem; text-align: left; background: #fff; color: inherit; border: 1px solid #d3d6e2; }
+.dia { position: relative; width: 100%; height: 100%; min-height: 84px; display: flex; flex-direction: column; gap: 2px; padding: 0.45rem 0.5rem; text-align: left; background: #fff; color: inherit; border: 1px solid #d3d6e2; }
 .dia strong { overflow: hidden; text-overflow: ellipsis; }
 .dia .fecha, .dia .nota { font-size: 0.78rem; color: #4a5064; }
-.nombre-dia { display: none; }
+.oculto, .nombre-dia { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sabado { background: #eef0fb; }
 .domingo_festivo { background: #dfe2f7; }
 .sin-cubrir { background: #fde3e0; border-color: #b3261e; }
@@ -67,6 +67,6 @@ legend { font-weight: 700; }
   .semana { display: none; }
   .dias { grid-template-columns: minmax(0, 1fr); }
   .dias li { grid-column-start: auto !important; }
-  .nombre-dia { display: inline; }
-  .dia { min-height: 0; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; }
+  .nombre-dia { position: static; width: auto; height: auto; clip-path: none; }
+  .dia { min-height: 0; display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) auto; align-items: center; }
 }
